@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CHRIS·OS">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<title>CHRIS·OS</title>
+<title>CHRIS·OS — Routine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
   :root{
     --bg:#0A0C11; --bg2:#0F121A; --panel:#141826;
     --gold:#E6B84D; --goldglow:rgba(230,184,77,.55);
-    --cyan:#34D6D0; --coral:#FF7A52;
+    --cyan:#34D6D0; --cyanglow:rgba(52,214,208,.5); --coral:#FF7A52;
     --text:#E9E7DF; --muted:#7E8597; --line:rgba(230,184,77,.16);
   }
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -28,7 +28,7 @@
   }
   a{text-decoration:none;color:inherit;}
 
-  .deck{position:relative;height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;}
+  .deck{position:relative;height:100vh;height:100dvh;width:100vw;overflow:hidden;display:flex;flex-direction:column;}
 
   /* ---- background layers ---- */
   .grid{position:absolute;inset:-50%;
@@ -42,7 +42,7 @@
   @keyframes drift{to{transform:translate(46px,46px);}}
   .coreglow{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
     width:900px;height:900px;border-radius:50%;z-index:0;pointer-events:none;
-    background:radial-gradient(circle,rgba(230,184,77,.10) 0%,rgba(52,214,208,.05) 34%,transparent 62%);
+    background:radial-gradient(circle,rgba(52,214,208,.08) 0%,rgba(230,184,77,.06) 34%,transparent 62%);
     animation:breathe 7s ease-in-out infinite;}
   @keyframes breathe{0%,100%{opacity:.7;}50%{opacity:1;}}
   .scan{position:absolute;left:0;right:0;height:140px;z-index:1;pointer-events:none;
@@ -70,56 +70,37 @@
   .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--cyan);animation:blink 2.2s ease-in-out infinite;}
   @keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
   .clock{font-family:"Chakra Petch",sans-serif;font-weight:600;color:var(--text);font-size:14px;letter-spacing:.1em;}
-  .bars{display:flex;gap:3px;align-items:flex-end;height:13px;}
-  .bars i{width:3px;background:var(--gold);opacity:.5;animation:eq 1.1s ease-in-out infinite;}
-  .bars i:nth-child(1){height:5px;animation-delay:0s;}
-  .bars i:nth-child(2){height:9px;animation-delay:.15s;}
-  .bars i:nth-child(3){height:13px;animation-delay:.3s;}
-  .bars i:nth-child(4){height:7px;animation-delay:.45s;}
-  @keyframes eq{0%,100%{transform:scaleY(.5);opacity:.4;}50%{transform:scaleY(1);opacity:.9;}}
 
   /* ---- stage ---- */
-  .stage{position:relative;z-index:6;flex:1;display:flex;flex-direction:column;justify-content:center;
-    padding:10px 30px 30px;}
-  .lead{text-align:center;margin-bottom:34px;}
-  .lead .kicker{font-size:11px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;}
-  .lead h1{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(30px,5vw,54px);
-    letter-spacing:.02em;margin-top:12px;line-height:1.02;}
-  .lead h1 .dim{color:#3A3F4D;}
-  .lead p{color:var(--muted);font-size:13px;letter-spacing:.06em;margin-top:14px;}
+  .stage{position:relative;z-index:6;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:10px 24px 30px;text-align:center;}
+  .kicker{font-size:11px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;}
+  h1{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(32px,6vw,58px);
+    letter-spacing:.02em;margin-top:14px;line-height:1.04;}
+  h1 .dim{color:#3A3F4D;}
+  .sub{color:var(--muted);font-size:13.5px;letter-spacing:.05em;margin-top:16px;max-width:520px;line-height:1.7;}
+  .sub b{color:var(--cyan);font-weight:400;}
 
-  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1080px;width:100%;margin:0 auto;}
-  .mod{position:relative;background:linear-gradient(160deg,var(--panel),rgba(10,12,17,.6));
-    border:1px solid var(--line);border-radius:14px;padding:26px 24px 22px;overflow:hidden;
-    display:flex;flex-direction:column;min-height:240px;
-    border-top:2px solid var(--c);
-    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
-    opacity:0;transform:translateY(26px);}
-  body.ready .mod{opacity:1;transform:translateY(0);}
-  body.ready .mod:nth-child(1){transition-delay:.05s;}
-  body.ready .mod:nth-child(2){transition-delay:.18s;}
-  body.ready .mod:nth-child(3){transition-delay:.31s;}
-  .mod::before{content:"";position:absolute;top:0;left:-60%;width:55%;height:100%;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.06),transparent);
-    transition:left .5s ease;}
-  .mod:hover,.mod:focus-visible{transform:translateY(-7px);border-color:var(--c);
-    box-shadow:0 0 0 1px var(--c),0 16px 40px -12px var(--cglow),0 0 50px -18px var(--cglow);outline:none;}
-  .mod:hover::before{left:120%;}
-  .mod .no{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:13px;color:var(--c);letter-spacing:.2em;}
-  .mod .ic{margin:14px 0 4px;color:var(--c);}
-  .mod .ic svg{width:40px;height:40px;filter:drop-shadow(0 0 8px var(--cglow));}
-  .mod h2{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:23px;letter-spacing:.01em;margin-top:10px;}
-  .mod .desc{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:9px;flex:1;}
-  .mod .launch{display:flex;align-items:center;gap:9px;margin-top:16px;
-    font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--text);}
-  .mod .launch .arr{color:var(--c);transition:transform .2s ease;}
-  .mod:hover .launch .arr{transform:translateX(6px);}
-  .mod .tag{position:absolute;top:22px;right:22px;font-size:9.5px;letter-spacing:.16em;color:var(--muted);
-    border:1px solid var(--line);border-radius:5px;padding:3px 7px;text-transform:uppercase;}
+  /* now teaser */
+  .nowline{margin-top:30px;font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;min-height:18px;}
+  .nowline .pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--goldglow);animation:blink 2.2s ease-in-out infinite;}
+  .nowline b{color:var(--text);letter-spacing:.06em;}
 
-  .m-routine{--c:var(--cyan);--cglow:rgba(52,214,208,.5);}
-  .m-planner{--c:var(--gold);--cglow:rgba(230,184,77,.5);}
-  .m-playbook{--c:var(--coral);--cglow:rgba(255,122,82,.5);}
+  .launch{margin-top:34px;display:inline-flex;align-items:center;gap:14px;cursor:pointer;
+    background:linear-gradient(160deg,var(--panel),rgba(10,12,17,.6));
+    border:1px solid var(--cyan);border-radius:14px;padding:20px 38px;min-height:64px;
+    font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:var(--text);
+    box-shadow:0 0 0 1px var(--cyanglow),0 14px 44px -14px var(--cyanglow);
+    transition:transform .2s ease,box-shadow .2s ease;}
+  .launch:hover,.launch:focus-visible{transform:translateY(-4px);
+    box-shadow:0 0 0 1px var(--cyan),0 20px 54px -12px var(--cyanglow),0 0 60px -14px var(--cyanglow);outline:none;}
+  .launch svg{width:22px;height:22px;color:var(--cyan);filter:drop-shadow(0 0 8px var(--cyanglow));}
+  .launch .arr{color:var(--cyan);transition:transform .2s ease;font-size:14px;}
+  .launch:hover .arr{transform:translateX(6px);}
+
+  .aihint{margin-top:22px;font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+  .aihint svg{width:14px;height:14px;color:var(--gold);}
 
   /* ---- footer telemetry ---- */
   .telemetry{position:relative;z-index:6;display:flex;justify-content:space-between;align-items:center;
@@ -139,21 +120,22 @@
   .boot .barfill{height:100%;width:0;background:var(--gold);box-shadow:0 0 12px var(--goldglow);animation:load 1.5s ease forwards;}
   @keyframes load{to{width:100%;}}
 
+  body:not(.ready) .stage>*{opacity:0;transform:translateY(22px);}
+  body.ready .stage>*{opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease;}
+  body.ready .stage>*:nth-child(2){transition-delay:.08s;}
+  body.ready .stage>*:nth-child(3){transition-delay:.16s;}
+  body.ready .stage>*:nth-child(4){transition-delay:.24s;}
+  body.ready .stage>*:nth-child(5){transition-delay:.32s;}
+  body.ready .stage>*:nth-child(6){transition-delay:.40s;}
+
   @media (max-width:780px){
-    /* let the deck grow and the page scroll on phones */
-    html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-    .deck{height:auto;min-height:100vh;overflow:visible;}
-    /* keep the background art pinned to the viewport while content scrolls */
-    .grid,.coreglow,.scan,.lines{position:fixed;}
-    .modules{grid-template-columns:1fr;max-width:420px;}
-    .mod{min-height:auto;}
+    .statusbar{padding:16px 20px;padding-top:max(16px,env(safe-area-inset-top));}
     .sysline{gap:14px;}
-    .statusbar{padding:16px 20px;}
-    .stage{padding:6px 20px 32px;}
+    .launch{padding:18px 28px;font-size:15px;}
   }
   @media (prefers-reduced-motion:reduce){
-    .grid,.coreglow,.scan,.dot,.bars i,.mod,.mod::before{animation:none!important;transition:none!important;}
-    .mod{opacity:1;transform:none;}
+    .grid,.coreglow,.scan,.dot,.nowline .pulse{animation:none!important;}
+    .stage>*,.launch{transition:none!important;opacity:1!important;transform:none!important;}
     .boot{display:none;}
   }
 </style>
@@ -173,51 +155,28 @@
     <span class="bk tl"></span><span class="bk tr"></span><span class="bk bl"></span><span class="bk br"></span>
 
     <header class="statusbar">
-      <div class="brand">CHRIS<b>·</b>OS<span class="v">v1.0</span></div>
+      <div class="brand">CHRIS<b>·</b>OS<span class="v">v2.0</span></div>
       <div class="sysline">
-        <span class="stat"><span class="bars"><i></i><i></i><i></i><i></i></span> SYNC</span>
         <span class="stat clock" id="clock">00:00:00</span>
         <span class="stat" id="date">———</span>
-        <span class="stat"><span class="dot"></span> All Systems Online</span>
+        <span class="stat"><span class="dot"></span> Online</span>
       </div>
       <span id="cgl-user"></span>
     </header>
 
     <main class="stage">
-      <div class="lead">
-        <div class="kicker">Operator Deck</div>
-        <h1>Run the day. <span class="dim">Decide nothing twice.</span></h1>
-        <p>Select a module to launch</p>
+      <div class="kicker">Routine Operating System</div>
+      <h1>Run the day.<br><span class="dim">Decide nothing twice.</span></h1>
+      <p class="sub">Your day, wake to sleep, every block decided in advance — and an <b>AI operator</b> that rearranges it when life happens.</p>
+      <div class="nowline" id="nowTeaser"><span class="pulse"></span><span>Standing by</span></div>
+      <a class="launch" href="/routine/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3.5l2-7 4.5 14 2.5-9 1.5 2H22"/></svg>
+        Launch Routine <span class="arr">▶</span>
+      </a>
+      <div class="aihint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>
+        "I have a dentist appointment at 2" — and the day reshapes itself
       </div>
-
-      <nav class="modules">
-        <a class="mod m-routine" href="/routine/">
-          <span class="tag">Live</span>
-          <div class="no">01</div>
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3.5l2-7 4.5 14 2.5-9 1.5 2H22"/></svg></div>
-          <h2>Routine</h2>
-          <div class="desc">Your day, wake to sleep, every block decided in advance. Live readout of what to run right now.</div>
-          <div class="launch">Launch <span class="arr">▶</span></div>
-        </a>
-
-        <a class="mod m-planner" href="/planner/">
-          <span class="tag">Live</span>
-          <div class="no">02</div>
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="12" height="3.2" rx="1"/><rect x="3" y="16.5" width="18" height="3.2" rx="1"/></svg></div>
-          <h2>Planner</h2>
-          <div class="desc">Script the week and stay locked to the sixty fifteen thirteen twelve mix with a live ratio tracker.</div>
-          <div class="launch">Launch <span class="arr">▶</span></div>
-        </a>
-
-        <a class="mod m-playbook" href="/playbook/">
-          <span class="tag">Doctrine</span>
-          <div class="no">03</div>
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5V5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg></div>
-          <h2>Playbook</h2>
-          <div class="desc">The content mix and the guardrails that keep lead gen the spine of everything you post.</div>
-          <div class="launch">Launch <span class="arr">▶</span></div>
-        </a>
-      </nav>
     </main>
 
     <footer class="telemetry">
@@ -238,10 +197,34 @@
   }
   tick(); setInterval(tick,1000);
 
+  /* Teaser: read the saved routine (if any) and show the current block */
+  (function(){
+    const DAYS={0:"Sun",1:"Mon",2:"Tue",3:"Wed",4:"Thu",5:"Fri",6:"Sat"};
+    function toMin(t){const[a,b]=t.split(":").map(Number);return a*60+b;}
+    function fmt12(t){let[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap;}
+    function update(){
+      const el=document.getElementById("nowTeaser"); if(!el)return;
+      let s=null;
+      try{s=JSON.parse(localStorage.getItem("routine-creator-v2"));}catch(e){}
+      const today=DAYS[new Date().getDay()];
+      const list=(s&&s.days&&s.days[today])||[];
+      const n=new Date(), nm=n.getHours()*60+n.getMinutes();
+      let cur=null,next=null;
+      for(const b of list){const st=toMin(b.start),en=st+b.dur;if(nm>=st&&nm<en)cur=b;}
+      const up=list.filter(b=>toMin(b.start)>nm).sort((a,b)=>toMin(a.start)-toMin(b.start));
+      next=up[0]||null;
+      const esc=t=>(t||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+      if(cur) el.innerHTML=`<span class="pulse"></span><span>Now running · <b>${esc(cur.title||"Untitled block")}</b></span>`;
+      else if(next) el.innerHTML=`<span class="pulse"></span><span>Up next · <b>${esc(next.title||"Untitled")}</b> at ${fmt12(next.start)}</span>`;
+      else el.innerHTML=`<span class="pulse"></span><span>No routine loaded — build your day</span>`;
+    }
+    update(); setInterval(update,30000);
+  })();
+
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduce){ document.body.classList.add("ready"); }
   else{
-    const lines=["INITIALIZING CORE","MOUNTING MODULES","SYNCING PILLARS",'<span class="ok">ALL SYSTEMS ONLINE</span>'];
+    const lines=["INITIALIZING CORE","MOUNTING ROUTINE","SYNCING PILLARS",'<span class="ok">ALL SYSTEMS ONLINE</span>'];
     const el=document.getElementById("bootlines");
     let i=0;
     const iv=setInterval(()=>{

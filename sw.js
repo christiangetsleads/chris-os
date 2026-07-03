@@ -1,7 +1,7 @@
-const CACHE = 'chris-os-v6';
+const CACHE = 'chris-os-v7';
 const ASSETS = [
-  '/', '/routine/', '/planner/', '/playbook/',
-  '/cloud.js', '/manifest.json', '/icon.svg', '/icon-180.png', '/icon-512.png'
+  '/', '/routine/',
+  '/cloud.js', '/ai.js', '/manifest.json', '/icon.svg', '/icon-180.png', '/icon-512.png'
 ];
 
 self.addEventListener('install', e => {

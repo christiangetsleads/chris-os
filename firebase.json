@@ -7,7 +7,9 @@
       ".github/**",
       ".nojekyll",
       "CNAME",
-      ".git/**"
+      ".git/**",
+      "worker/**",
+      "ROUTINE_AI_PLAN.md"
     ],
     "headers": [
       {
@@ -16,6 +18,10 @@
       },
       {
         "source": "/cloud.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+      },
+      {
+        "source": "/ai.js",
         "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
       }
     ]

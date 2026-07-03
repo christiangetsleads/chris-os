@@ -1,0 +1,6 @@
+name = "chris-os-ai"
+main = "worker.js"
+compatibility_date = "2026-07-01"
+
+# The Anthropic key is a secret, NOT a var — set it with:
+#   wrangler secret put ANTHROPIC_API_KEY
