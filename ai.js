@@ -203,7 +203,8 @@ function applyOps(blocks, ops, makeId) {
 /* =====================================================================
    FEATURE A — rearrangeDay
    ===================================================================== */
-const REARRANGE_SCHEMA = {
+/* schema is built per-call so custom pillars are valid enum values */
+const rearrangeSchema = (pillarKeys) => ({
   type: "object",
   additionalProperties: false,
   required: ["new_appointments", "changes", "unplaceable", "summary"],
@@ -215,7 +216,7 @@ const REARRANGE_SCHEMA = {
         required: ["title", "pillar", "start", "dur", "fixed", "action"],
         properties: {
           title: { type: "string" },
-          pillar: { type: "string", enum: ["work", "faith", "family", "fitness", "growth", "rest"] },
+          pillar: { type: "string", enum: pillarKeys.length ? pillarKeys : ["rest"] },
           start: { type: "string", description: "HH:MM 24h" },
           dur: { type: "integer", description: "minutes" },
           fixed: { type: "boolean" },
@@ -247,7 +248,7 @@ const REARRANGE_SCHEMA = {
     },
     summary: { type: "string", description: "2-3 plain sentences: what was added/moved, what stayed untouched, any tradeoff" },
   },
-};
+});
 
 const REARRANGE_SYSTEM = `You are the scheduling engine inside CHRIS·OS, a personal daily-routine app organized around life pillars (faith, family, fitness, work, growth, rest).
 
@@ -262,17 +263,19 @@ Hard rules:
 - Respect what's already done: don't move blocks that end before "now".
 - Resolve times like "2pm" or "in an hour" against the provided date and current time.
 - Each change carries a one-line reason a human will read, tied to pillars ("Moved your run so family dinner stays put").
+- If recent_journal entries are provided (the user's per-block efficiency ratings and notes), let them inform WHERE things land: avoid re-placing work into slots the user consistently rates poorly, and respect what the notes say worked.
 - If the request is truly ambiguous (e.g. no date for an appointment), assume today and note the assumption in the summary.`;
 
-async function rearrangeDay({ dateISO, dayName, nowHM, blocks, pillars, request }) {
+async function rearrangeDay({ dateISO, dayName, nowHM, blocks, pillars, request, journal }) {
   const payload = {
     date: dateISO, day: dayName, now: nowHM,
-    pillars: Object.fromEntries(Object.entries(pillars).map(([k, p]) => [k, { weight: p.weight, preferred_window: p.window }])),
+    pillars: Object.fromEntries(Object.entries(pillars).map(([k, p]) => [k, { label: p.label, weight: p.weight, preferred_window: p.window }])),
     blocks: bySort(blocks).map((b) => ({
       id: b.id, title: b.title || "Untitled", pillar: b.pillar,
       start: b.start, end: toHM(toMin(b.start) + b.dur), dur: b.dur,
       fixed: !!b.fixed, priority: b.priority || 3, min_minutes: b.minMinutes || 15, type: b.type || "shallow",
     })),
+    recent_journal: (journal || []).slice(0, 24),
     request,
   };
   const out = await callClaude({
@@ -280,7 +283,7 @@ async function rearrangeDay({ dateISO, dayName, nowHM, blocks, pillars, request 
     system: REARRANGE_SYSTEM,
     user: JSON.stringify(payload),
     toolName: "submit_change_plan",
-    schema: REARRANGE_SCHEMA,
+    schema: rearrangeSchema(Object.keys(pillars || {})),
     maxTokens: 4096,
   });
 
@@ -379,9 +382,32 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const JS_DAY = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
 
 /** Pure-JS rules engine. Each finding: {rule, severity(1=worst), title, body, ops?} */
-function runRules({ days, history, pillars }) {
+function runRules({ days, history, pillars, journal }) {
   const findings = [];
   const deepOf = (list) => list.filter((b) => b.type === "deep");
+  const titleOf = (id) => { for (const d of DAYS) { const b = (days[d] || []).find((x) => x.id === id); if (b) return b.title || "Untitled"; } return null; };
+
+  // R30 journal pattern: a block the user keeps rating as low-efficiency
+  if (journal && typeof journal === "object") {
+    const stats = {}; // blockId -> {n, sum}
+    Object.values(journal).forEach((ents) => Object.entries(ents || {}).forEach(([id, e]) => {
+      if (!e || !e.rating) return;
+      stats[id] = stats[id] || { n: 0, sum: 0 };
+      stats[id].n++; stats[id].sum += e.rating;
+    }));
+    Object.entries(stats)
+      .filter(([, s]) => s.n >= 2 && s.sum / s.n <= 4)
+      .sort((a, b) => a[1].sum / a[1].n - b[1].sum / b[1].n)
+      .slice(0, 1)
+      .forEach(([id, s]) => {
+        const t = titleOf(id); if (!t) return;
+        findings.push({
+          rule: "low-efficiency", severity: 1,
+          title: `"${t}" keeps rating low in your notes`,
+          body: `You've rated "${t}" ${(s.sum / s.n).toFixed(1)}/10 across ${s.n} journal entries. The slot, the scope, or the energy isn't working — shrink it, move it, or change what happens inside it.`,
+        });
+      });
+  }
 
   // weekly pillar minutes
   const weekMin = {};
@@ -536,14 +562,30 @@ const REVIEW_SCHEMA = {
 
 const REVIEW_SYSTEM = `You are the weekly coach inside a personal routine app. You are given machine-computed findings about the user's actual week (they are already correct — do not invent new ones, do not drop the numbers).
 
+You may also receive recent_journal — the user's own per-block efficiency ratings (1-10) and notes. Use them only to sharpen the wording of a finding (quote what the user themselves observed); never invent findings from them.
+
 Rephrase up to 3 findings as coach cards via the tool. Voice rules:
 - Lead with specifics: name the exact day, block, and numbers from the finding.
 - Identity-based, positive framing ("you're becoming someone who…"). Never guilt, never anxiety copy.
 - Offer, never command — end the body with a "Want me to…?" style offer when the finding has an applyable fix.
 - One line of reasoning max per card. Keep each body under 60 words.`;
 
-async function weeklyReview({ days, history, pillars, todayISO }) {
-  const findings = runRules({ days, history, pillars });
+/** Compact journal digest for LLM payloads: [{date, block, rating, note}] */
+function journalDigest(days, journal, maxEntries = 24) {
+  if (!journal || typeof journal !== "object") return [];
+  const titleOf = (id) => { for (const d of DAYS) { const b = (days[d] || []).find((x) => x.id === id); if (b) return b.title || "Untitled"; } return "(removed block)"; };
+  const out = [];
+  Object.keys(journal).sort().reverse().slice(0, 14).forEach((dk) => {
+    Object.entries(journal[dk] || {}).forEach(([bid, e]) => {
+      if (out.length >= maxEntries || !e) return;
+      out.push({ date: dk, block: titleOf(bid), rating: e.rating || null, note: (e.text || "").slice(0, 140) });
+    });
+  });
+  return out;
+}
+
+async function weeklyReview({ days, history, pillars, todayISO, journal }) {
+  const findings = runRules({ days, history, pillars, journal });
   const win = computeWin({ days, history });
 
   // Graceful degradation: no endpoint → rules-engine phrasing straight through.
@@ -562,6 +604,7 @@ async function weeklyReview({ days, history, pillars, todayISO }) {
     user: JSON.stringify({
       date: todayISO,
       findings: findings.map((f, i) => ({ index: i, rule: f.rule, title: f.title, detail: f.body, has_fix: !!f.ops })),
+      recent_journal: journalDigest(days, journal),
       win_hint: win || "",
     }),
     toolName: "submit_review",
@@ -577,9 +620,50 @@ async function weeklyReview({ days, history, pillars, todayISO }) {
   return { win: out.win || win, suggestions };
 }
 
+/* =====================================================================
+   FEATURE D — coachBlock (per-block coaching from journal history)
+   ===================================================================== */
+const COACH_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["tip", "action_hint"],
+  properties: {
+    tip: { type: "string", description: "2-3 sentences of coaching grounded in the user's own past notes/ratings for this block; specific, warm, no guilt" },
+    action_hint: { type: "string", description: "one concrete, verb-first line the user could append to the block's set action; empty string if no tweak is warranted" },
+  },
+};
+
+const COACH_SYSTEM = `You are a per-block coach inside a personal routine app. You receive one block (title, pillar, time, its set action) plus the user's own dated journal entries for that block: a 1-10 efficiency rating and a short note about what happened.
+
+Return via the tool:
+- tip: 2-3 sentences that reference the user's OWN observations (quote or paraphrase their notes and cite ratings when useful). Find the pattern: what do the good days share, what do the bad days share. Warm, specific, zero guilt.
+- action_hint: ONE concrete verb-first tweak to the block's set action that would make the good pattern the default (e.g. "Phone in the other room before sitting down."). Empty string if the notes don't support a specific tweak.
+
+If there are no past entries, coach from the block itself: how to make its set action more concrete and easier to start.`;
+
+async function coachBlock({ block, pastNotes, today }) {
+  const out = await callClaude({
+    model: cfg.modelMain,
+    system: COACH_SYSTEM,
+    user: JSON.stringify({
+      block: {
+        title: block.title || "Untitled", pillar: block.pillar, starts_at: block.start,
+        minutes: block.dur, set_action: block.action || "", type: block.type || "",
+      },
+      todays_entry: today || null,
+      past_entries: (pastNotes || []).slice(0, 10),
+    }),
+    toolName: "submit_coaching",
+    schema: COACH_SCHEMA,
+    maxTokens: 800,
+  });
+  if (!out.tip) throw new Error("No coaching came back. Try again.");
+  return { tip: out.tip, action_hint: out.action_hint || "" };
+}
+
 /* ---------------- expose ---------------- */
 window.CGLAI = {
   getConfig, setConfig,
-  rearrangeDay, fillBlock, weeklyReview,
+  rearrangeDay, fillBlock, weeklyReview, coachBlock,
   applyOps, repairSchedule, hasOverlap, diffSchedules, runRules,
 };
