@@ -169,8 +169,27 @@
   .loadbar{margin:10px 0 4px;}
   .loadbar .lb-track{height:6px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden;}
   .loadbar .lb-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 40%,var(--gold)));transition:width .4s var(--ease);}
-  .loadbar .lb-fill.hot{background:linear-gradient(90deg,var(--gold),var(--coral));}
+  .loadbar .lb-fill.full{background:linear-gradient(90deg,var(--accent),var(--gold));box-shadow:0 0 12px rgba(230,184,77,.45);}
   .loadbar .lb-cap{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin-top:6px;font-family:var(--mono);}
+
+  /* sleep pill + night caps */
+  .sleep-pill{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 12px;width:100%;border-radius:12px;text-align:left;
+    background:linear-gradient(175deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),rgba(15,17,26,.7);
+    border:1px solid var(--line);color:var(--text);font-size:12px;cursor:pointer;transition:border-color .25s var(--ease);}
+  .sleep-pill:hover{border-color:rgba(122,127,171,.5);}
+  .sleep-pill svg{width:14px;height:14px;color:#7A7FAB;flex-shrink:0;}
+  .sleep-pill .sp-lab{font-weight:600;letter-spacing:.02em;}
+  .sleep-pill .sp-ovr{font-size:9px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(230,184,77,.35);border-radius:99px;padding:2px 7px;}
+  .sleep-pill .sp-time{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;}
+  .tl-cap{position:relative;margin-left:56px;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;cursor:pointer;
+    background:repeating-linear-gradient(-45deg,rgba(122,127,171,.09),rgba(122,127,171,.09) 6px,rgba(122,127,171,.035) 6px,rgba(122,127,171,.035) 12px),rgba(15,17,26,.55);
+    border:1px dashed rgba(122,127,171,.32);color:var(--muted);font-size:11px;letter-spacing:.02em;transition:border-color .25s var(--ease);}
+  .tl-cap:hover{border-color:rgba(122,127,171,.6);}
+  .tl-cap svg{width:12px;height:12px;color:#7A7FAB;flex-shrink:0;}
+  .tl-cap .cap-time{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap;}
+  .tl-cap.wake{margin-bottom:10px;}
+  .tl-cap.bed{margin-top:10px;}
+  .tl-cap.nowcap{border-color:rgba(230,184,77,.45);box-shadow:0 0 16px -8px rgba(230,184,77,.55);color:var(--text);}
 
   /* proportional timeline */
   .tl{position:relative;margin:14px 0 30px;}
@@ -198,19 +217,39 @@
   .tblk .tb-time{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;}
   .tblk .tb-time svg{width:9px;height:9px;color:var(--dim);}
   .tblk .tb-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
-  .tblk .tb-check{flex-shrink:0;width:23px;height:23px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);color:var(--dim);background:rgba(7,8,13,.5);
-    transition:background .25s var(--ease),transform .25s var(--ease);}
-  .tblk .tb-check svg{width:12px;height:12px;}
-  .tblk.done .tb-check{background:var(--accent);border-color:var(--accent);color:#052221;animation:checkpop .3s var(--ease);}
-  @keyframes checkpop{0%{transform:scale(.7);}60%{transform:scale(1.14);}100%{transform:scale(1);}}
   .tblk.short{padding:1px 11px 0;display:flex;align-items:center;}
   .tblk.short .tb-row{flex:1;}
-  .tblk.short .tb-sub,.tblk.short .tb-check{display:none;}
+  .tblk.short .tb-sub{display:none;}
   .tblk.short .tb-title{font-size:11.5px;}
   .tblk.short .tb-time{font-size:9px;}
 
   .tl-empty{text-align:center;padding:52px 20px;color:var(--muted);background:var(--panel);border:1px dashed var(--line2);border-radius:14px;margin-top:16px;line-height:1.8;}
+
+  /* evening debrief (NOW view, day over) */
+  .debrief{width:100%;max-width:520px;margin:14px auto 0;text-align:left;}
+  .debrief .db-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+  .debrief textarea.in{min-height:76px;margin-top:10px;}
+  .debrief .rev-card{text-align:left;}
+
+  /* work log (NOW view, deep blocks) */
+  .wlog{width:100%;max-width:460px;margin:18px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-align:left;
+    background:linear-gradient(175deg,rgba(255,255,255,.03),rgba(255,255,255,0) 40%),rgba(15,17,26,.72);transition:border-color .3s var(--ease),box-shadow .3s var(--ease);}
+  .wlog.due{border-color:rgba(230,184,77,.5);box-shadow:0 0 22px -8px rgba(230,184,77,.5);animation:wlpulse 2.4s ease-in-out infinite;}
+  @keyframes wlpulse{0%,100%{box-shadow:0 0 22px -8px rgba(230,184,77,.5);}50%{box-shadow:0 0 30px -6px rgba(230,184,77,.75);}}
+  .wlog .wl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+  .wlog .wl-title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .wlog .wl-due{font-size:10px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
+  .wlog .wl-int{margin-left:auto;display:flex;gap:4px;}
+  .wlog .wl-int button{font-family:var(--mono);font-size:9.5px;color:var(--dim);border:1px solid var(--line2);border-radius:99px;padding:3px 8px;}
+  .wlog .wl-int button.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);}
+  .wlog .wl-more{font-size:9.5px;color:var(--dim);font-family:var(--mono);margin-bottom:4px;}
+  .wlog .wl-entries{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+  .wlog .wl-item{display:flex;gap:8px;font-size:12px;color:var(--muted);line-height:1.45;}
+  .wlog .wl-item .wl-t{flex-shrink:0;font-size:10px;color:var(--dim);padding-top:2px;}
+  .wlog .wl-item .wl-x{color:var(--text);}
+  .wlog form{display:flex;gap:8px;}
+  .wlog form .in{flex:1;margin:0;}
+  .wlog form .chip-btn{flex-shrink:0;}
 
   /* ============ WEEK VIEW ============ */
   .scoregrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
@@ -453,6 +492,7 @@
       <button class="chip-btn gold" id="dayAiBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>AI</button>
     </div>
     <div class="loadbar" id="loadbar"></div>
+    <button class="sleep-pill" id="sleepPill" aria-label="Sleep schedule"></button>
     <div class="tl" id="timeline"></div>
   </div>
 </section>
@@ -607,7 +647,7 @@
       <div class="set-row"><label for="esType">Type</label><select class="in" id="esType">
         <option value="deep">Deep</option><option value="shallow">Shallow</option><option value="admin">Admin</option>
         <option value="recovery">Recovery</option><option value="social">Social</option><option value="meal">Meal</option>
-        <option value="sleep">Sleep</option><option value="personal">Personal</option>
+        <option value="personal">Personal</option>
       </select></div>
     </div>
     <div class="row2">
@@ -637,7 +677,10 @@
       <div class="rate-row" id="rateRow"></div></div>
     <div class="set-row"><label for="jrnText">Today's note</label>
       <textarea class="in" id="jrnText" placeholder="What I did / what I could've done better…"></textarea></div>
-    <div style="margin-top:12px;"><button class="chip-btn gold" id="coachBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>Coach me on this block</button></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="chip-btn gold" id="coachBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>Coach me on this block</button>
+      <button class="chip-btn" id="sopBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h6M9 3h6v4H9zM5 7h14v14H5zM9 12h6M9 16h4"/></svg>Draft SOP from work logs</button>
+    </div>
     <div class="ai-status" id="coachStatus"><span class="spin"></span><span>Reading your notes…</span></div>
     <div class="ai-error" id="coachError"></div>
     <div id="coachBox"></div>
@@ -664,6 +707,31 @@
     <button class="del" id="psDelete">Delete</button>
     <div class="spacer"></div>
     <button class="bigbtn primary" id="psDone">Save</button>
+  </div>
+</div>
+
+<!-- ============ SLEEP SHEET ============ -->
+<div class="sheet" id="sleepSheet" role="dialog" aria-modal="true" aria-label="Sleep schedule">
+  <div class="sheet-head" id="ssHead">
+    <div class="grab"></div>
+    <h3><span class="pdot" style="--c:#7A7FAB"></span><span>Sleep</span></h3>
+  </div>
+  <div class="row2">
+    <div class="set-row"><label for="ssBed">Lights out</label><input type="time" class="in mono" id="ssBed"></div>
+    <div class="set-row"><label for="ssDur">Sleep length</label><select class="in mono" id="ssDur">
+      <option value="300">5h</option><option value="330">5h 30m</option><option value="360">6h</option><option value="390">6h 30m</option>
+      <option value="420">7h</option><option value="450">7h 30m</option><option value="480">8h</option><option value="510">8h 30m</option>
+      <option value="540">9h</option><option value="570">9h 30m</option><option value="600">10h</option>
+    </select></div>
+  </div>
+  <p class="hintline" id="ssWake"></p>
+  <div class="tglrow">
+    <div><div class="lab">Just this day</div><div class="sub" id="ssOnlySub">Override this day only; other days keep the default</div></div>
+    <button class="tgl" id="ssOnly" role="switch" aria-checked="false" aria-label="Override this day only"></button>
+  </div>
+  <div class="sheet-foot">
+    <div class="spacer"></div>
+    <button class="bigbtn primary" id="ssDone">Save</button>
   </div>
 </div>
 
@@ -719,7 +787,7 @@ const WEEKEND_SEED = [
 ];
 
 /* ---------- state ---------- */
-let state = { view:"Mon", screen:"now", days:{}, history:{}, journal:{}, pillars:null };
+let state = { view:"Mon", screen:"now", days:{}, history:{}, journal:{}, pillars:null, sleep:{bed:"22:30",dur:480}, sleepBy:{}, prefs:{logEvery:20}, dayplans:{}, debrief:{} };
 DAYS.forEach(d=>state.days[d]=[]);
 let nextId=1;
 const uid=()=>"b"+(nextId++)+"_"+Math.random().toString(36).slice(2,5);
@@ -739,6 +807,12 @@ function migrate(s){
   if(!s||!s.days) return;
   if(!s.history) s.history={};
   if(!s.journal) s.journal={};
+  if(!s.sleep||!s.sleep.bed||!s.sleep.dur) s.sleep={bed:"22:30",dur:480};
+  if(!s.sleepBy||typeof s.sleepBy!=="object") s.sleepBy={};
+  if(!s.prefs||typeof s.prefs!=="object") s.prefs={logEvery:20};
+  if(s.prefs.logEvery==null) s.prefs.logEvery=20;
+  if(!s.dayplans||typeof s.dayplans!=="object") s.dayplans={};
+  if(!s.debrief||typeof s.debrief!=="object") s.debrief={};
   // pillars become authoritative data (v3): seed from defaults on first run,
   // convert any legacy var(--x) colors to hex, backfill missing fields
   if(!s.pillars||typeof s.pillars!=="object"||!Object.keys(s.pillars).length) s.pillars=seedPillars();
@@ -759,6 +833,7 @@ function migrate(s){
       if(!s.pillars[b.pillar]) b.pillar="rest"; // deleted pillar → Rest
       const P=s.pillars[b.pillar];
       if(b.type==null) b.type=P.type;
+      if(b.type==="sleep") b.type="recovery"; // sleep is no longer a block type — it brackets the day
       if(b.fixed==null) b.fixed=false;
       if(b.priority==null) b.priority=3;
       if(b.minMinutes==null) b.minMinutes=Math.min(b.dur,15);
@@ -777,10 +852,10 @@ function loadState(){
   migrate(state);
   setSave("saved");
 }
-function persistable(){return {view:state.view,days:state.days,history:state.history,journal:state.journal,pillars:state.pillars};}
+function persistable(){return {view:state.view,days:state.days,history:state.history,journal:state.journal,pillars:state.pillars,sleep:state.sleep,sleepBy:state.sleepBy,prefs:state.prefs,dayplans:state.dayplans,debrief:state.debrief};}
 function scheduleSave(){setSave("saving");clearTimeout(saveTimer);saveTimer=setTimeout(doSave,400);}
 function doSave(){
-  pruneHistory();
+  pruneHistory(); snapshotToday();
   if(canStore){try{localStorage.setItem(KEY,JSON.stringify(persistable()));setSave("saved");}catch(e){setSave("export to keep");}}
   else setSave("in memory");
   if(window.CGLCloud&&window.CGLCloud.active)window.CGLCloud.cloudSave(persistable());
@@ -789,6 +864,8 @@ function pruneHistory(){
   const cutoff=Date.now()-56*86400000; // 8 weeks
   Object.keys(state.history).forEach(k=>{ if(new Date(k+"T00:00").getTime()<cutoff) delete state.history[k]; });
   Object.keys(state.journal||{}).forEach(k=>{ if(new Date(k+"T00:00").getTime()<cutoff) delete state.journal[k]; });
+  Object.keys(state.dayplans||{}).forEach(k=>{ if(new Date(k+"T00:00").getTime()<cutoff) delete state.dayplans[k]; });
+  Object.keys(state.debrief||{}).forEach(k=>{ if(new Date(k+"T00:00").getTime()<cutoff) delete state.debrief[k]; });
 }
 function setSave(t){const el=document.getElementById("saveDot");el.textContent=t;el.classList.toggle("live",t==="saved"||t==="saving"||t==="synced");}
 
@@ -815,6 +892,36 @@ function setDone(id,v){
   const k=todayKey(); if(!state.history[k])state.history[k]={};
   if(v)state.history[k][id]="done"; else delete state.history[k][id];
   scheduleSave(); renderMast();
+}
+
+/* ---------- sleep (brackets every day; planned like everything else) ---------- */
+function sleepFor(day){return state.sleepBy[day]||state.sleep;}
+function wakeMinOf(S){return (toMin(S.bed)+S.dur)%1440;}
+function syncAiWindow(day){
+  if(!window.CGLAI||!window.CGLAI.setDayWindow)return;
+  const S=sleepFor(day||state.view);
+  window.CGLAI.setDayWindow({start:wakeMinOf(S),end:toMin(S.bed)});
+}
+
+/* ---------- adherence: snapshot today's plan so planned-vs-done survives edits ---------- */
+function snapshotToday(){
+  state.dayplans[todayKey()]=todayList().map(b=>({id:b.id,title:b.title||"Untitled",pillar:b.pillar,
+    start:b.start,dur:b.dur,priority:b.priority||3,type:b.type||"shallow",fixed:!!b.fixed}));
+}
+function adherenceStats(){
+  // per block title across snapshots (excl. today): how often planned vs actually done
+  const out={}, tk=todayKey();
+  Object.keys(state.dayplans||{}).sort().reverse().forEach(dk=>{
+    if(dk===tk)return;
+    const done=state.history[dk]||{};
+    (state.dayplans[dk]||[]).forEach(p=>{
+      const o=out[p.title]=out[p.title]||{title:p.title,pillar:p.pillar,planned:0,done:0};
+      o.planned++; if(done[p.id]==="done")o.done++;
+    });
+  });
+  return Object.values(out).filter(o=>o.planned>=3)
+    .map(o=>({...o,rate:Math.round(o.done/o.planned*100)}))
+    .sort((a,b)=>a.rate-b.rate);
 }
 
 /* ---------- score + streak + progress ---------- */
@@ -912,6 +1019,154 @@ function statRowHtml(){
     <div class="nstat"><div class="v">${prog}%</div><div class="k">Day done</div></div>
   </div>`;
 }
+let lastDueKey=null; // one haptic per checkpoint, not per re-render
+let debriefRes=null, debriefBusy=false; // tonight's debrief result (in-memory; reflection persists in state.debrief)
+let debriefApplied=new Set();           // suggestion indexes already applied (survives re-renders)
+let debriefDismissed=new Set();         // suggestion indexes dismissed
+
+/* ---- evening debrief: close the loop; today's record edits tomorrow ---- */
+function tomorrowName(){return JS_DAY[(new Date().getDay()+1)%7];}
+function debriefOps(s){
+  // LLM proposes a constrained tweak; code resolves it to concrete ops (or refuses)
+  const day=DAYS.includes(s.day)?s.day:tomorrowName();
+  const list=state.days[day]||[];
+  const t=(s.block_title||"").toLowerCase();
+  const find=()=>list.find(b=>(b.title||"").toLowerCase()===t)||list.find(b=>t&&(b.title||"").toLowerCase().includes(t));
+  if(s.kind==="move"){const b=find();return (b&&!b.fixed&&s.start)?{day,ops:[{op:"move",id:b.id,to_start:s.start}]}:null;}
+  if(s.kind==="shrink"){const b=find();return (b&&!b.fixed&&s.dur)?{day,ops:[{op:"shorten",id:b.id,to_dur:s.dur}]}:null;}
+  if(s.kind==="drop"){const b=find();return (b&&!b.fixed)?{day,ops:[{op:"drop",id:b.id}]}:null;}
+  if(s.kind==="add"&&s.start&&s.dur)return {day,ops:[{op:"add",start:s.start,dur:Math.max(5,s.dur),title:s.block_title||"New block",
+    pillar:(state.pillars&&state.pillars[s.pillar])?s.pillar:"rest",type:"personal",action:"",fixed:false,priority:2}]};
+  return null;
+}
+function debriefCardsHtml(res){
+  return `<div class="rev-card rev-win"><div class="rc-title">Tonight's read</div><div class="rc-body">${esc(res.reflection)}</div></div>`+
+    (res.suggestions||[]).map((s,i)=>{
+      if(debriefDismissed.has(i))return "";
+      const done=debriefApplied.has(i);
+      const conv=done?null:debriefOps(s);
+      return `<div class="rev-card" ${done?'style="opacity:.45"':""}><div class="rc-title">${esc(s.title)}</div><div class="rc-body">${esc(s.body)}</div>
+        <div class="rc-btns">${conv?`<button class="chip-btn primary" data-db-apply="${i}">Apply to ${conv.day}</button>`:""}
+        ${done?`<span class="chip-btn" style="pointer-events:none;">Applied ✓</span>`:`<button class="chip-btn" data-db-dismiss="${i}">Dismiss</button>`}</div></div>`;
+    }).join("");
+}
+function debriefHtml(){
+  const dn=state.debrief[todayKey()];
+  if(dn){
+    return `<div class="debrief" id="debriefBox">
+      ${debriefRes?debriefCardsHtml(debriefRes)
+        :`<div class="rev-card rev-win"><div class="rc-title">Day closed</div><div class="rc-body">${esc(dn.reflection||"Debrief logged.")}</div></div>`}
+    </div>`;
+  }
+  return `<div class="debrief" id="debriefBox">
+    <div class="db-kicker">Evening debrief</div>
+    <p class="now-empty" style="margin-top:6px;">The plan met reality. What actually happened?</p>
+    <textarea class="in" id="dbText" placeholder="Where the day drifted, what worked, what you'd change…"></textarea>
+    <div style="margin-top:10px;"><button class="chip-btn gold" id="dbGoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>Debrief with AI — shape tomorrow</button></div>
+    <div class="ai-status" id="dbStatus"><span class="spin"></span><span>Reading today against the plan…</span></div>
+    <div class="ai-error" id="dbError"></div>
+    <div id="dbCards"></div>
+  </div>`;
+}
+async function runDebrief(){
+  const st=document.getElementById("dbStatus"), er=document.getElementById("dbError"), box=document.getElementById("dbCards");
+  const note=(document.getElementById("dbText")||{value:""}).value.trim();
+  er.classList.remove("on"); st.classList.add("on"); debriefBusy=true;
+  try{
+    const k=todayKey(), done=doneMap();
+    snapshotToday();
+    const jrn=state.journal[k]||{};
+    const plan=(state.dayplans[k]||[]).map(p=>({title:p.title,pillar:p.pillar,start:p.start,dur:p.dur,fixed:!!p.fixed,
+      done:done[p.id]==="done",
+      rating:(jrn[p.id]||{}).rating||null,
+      note:((jrn[p.id]||{}).text||"").slice(0,140),
+      worklog:(((jrn[p.id]||{}).log)||[]).map(l=>toHM(l.m)+" "+l.text.slice(0,80))}));
+    const tmr=tomorrowName();
+    syncAiWindow(tmr);
+    const res=await window.CGLAI.eveningDebrief({
+      dateISO:k, dayName:todayName(), tomorrowName:tmr,
+      todayPlan:plan,
+      tomorrowPlan:(state.days[tmr]||[]).map(b=>({title:b.title||"Untitled",start:b.start,dur:b.dur,fixed:!!b.fixed,pillar:b.pillar})),
+      note, adherence:adherenceStats(), pillars:state.pillars,
+    });
+    debriefRes=res; debriefApplied=new Set(); debriefDismissed=new Set();
+    state.debrief[k]={note,reflection:res.reflection,ts:Date.now()};
+    scheduleSave();
+    debriefBusy=false;
+    renderNow();
+    return;
+  }catch(err){
+    er.textContent=String(err.message||err); er.classList.add("on");
+  }
+  st.classList.remove("on"); debriefBusy=false;
+}
+function wireDebrief(){
+  const go=document.getElementById("dbGoBtn");
+  if(go)go.addEventListener("click",runDebrief);
+  const box=document.getElementById("debriefBox");
+  if(!box)return;
+  box.addEventListener("click",e=>{
+    const ap=e.target.closest("[data-db-apply]");
+    if(ap&&debriefRes){
+      const s=debriefRes.suggestions[+ap.dataset.dbApply];
+      const conv=s&&debriefOps(s);
+      if(conv){
+        syncAiWindow(conv.day);
+        const out=window.CGLAI.applyOps(state.days[conv.day]||[],conv.ops,uid);
+        state.days[conv.day]=out.blocks;
+        debriefApplied.add(+ap.dataset.dbApply);
+        scheduleSave(); haptic(10); toast("Applied to "+(DAY_FULL[conv.day]||conv.day));
+        renderNow();
+      }
+      return;
+    }
+    const dm=e.target.closest("[data-db-dismiss]");
+    if(dm){debriefDismissed.add(+dm.dataset.dbDismiss); const card=dm.closest(".rev-card"); if(card)card.remove();}
+  });
+}
+function worklogCard(cur){
+  // interval proof-of-work journal for deep blocks: feeds the AI, becomes your SOPs
+  if((cur.type||"")!=="deep")return "";
+  const iv=state.prefs.logEvery|0;
+  const log=worklogOf(cur.id), s=toMin(cur.start), n=nowMin();
+  const lastM=log.length?Math.max(s,log[log.length-1].m):s;
+  const due=iv>0&&(n-lastM)>=iv;
+  const dueKey=cur.id+":"+(iv>0?Math.floor((n-s)/iv):0);
+  if(due&&lastDueKey!==dueKey){lastDueKey=dueKey;haptic(15);}
+  const entries=log.slice(-4).reverse().map(l=>
+    `<div class="wl-item"><span class="wl-t mono">${fmt12(toHM(l.m)).t}</span><span class="wl-x">${esc(l.text)}</span></div>`).join("");
+  const ivBtns=[15,20,30,0].map(v=>
+    `<button data-iv="${v}" class="${v===iv?"on":""}">${v?v+"m":"off"}</button>`).join("");
+  return `<div class="wlog ${due?"due":""}" id="wlog">
+    <div class="wl-head">
+      <span class="wl-title">Work log</span>
+      ${due?`<span class="wl-due">checkpoint — what got done?</span>`:""}
+      <div class="wl-int" id="wlInt">${ivBtns}</div>
+    </div>
+    ${log.length>4?`<div class="wl-more">+${log.length-4} earlier</div>`:""}
+    ${entries?`<div class="wl-entries">${entries}</div>`:""}
+    <form id="wlForm" autocomplete="off">
+      <input class="in" id="wlIn" placeholder="${due?"Checkpoint: what did you just get done?":"Log what you got done…"}" maxlength="200">
+      <button class="chip-btn primary" type="submit">Log</button>
+    </form>
+  </div>`;
+}
+function wireWorklog(cur){
+  const f=document.getElementById("wlForm"); if(!f)return;
+  f.addEventListener("submit",e=>{
+    e.preventDefault();
+    const inp=document.getElementById("wlIn"), v=inp.value.trim();
+    if(!v)return;
+    pushWorklog(cur.id,v); haptic(8); renderNow(); toast("Logged");
+  });
+  document.getElementById("wlInt").addEventListener("click",e=>{
+    const b=e.target.closest("[data-iv]"); if(!b)return;
+    e.preventDefault();
+    state.prefs.logEvery=+b.dataset.iv;
+    scheduleSave(); renderNow();
+    toast(state.prefs.logEvery?`Checkpoint every ${state.prefs.logEvery} min`:"Checkpoints off");
+  });
+}
 function renderNow(){
   const stage=document.getElementById("nowStage");
   const {cur,next,list}=currentAndNext();
@@ -966,6 +1221,7 @@ function renderNow(){
         <button class="qbtn" id="nowNotesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Notes</button>
         <button class="qbtn" id="nowAiBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>Ask AI</button>
       </div>
+      ${worklogCard(cur)}
       ${statRowHtml()}
       ${next?`<div class="now-next">Up next — <b>${esc(next.title||"Untitled")}</b> <span class="mono">at ${fmt12(next.start).full}</span></div>`:`<div class="now-next">Last block of the day. Land it.</div>`}
       ${finishHtml}`;
@@ -973,21 +1229,24 @@ function renderNow(){
     document.getElementById("nowPlus5").addEventListener("click",()=>{cur.dur+=5;scheduleSave();renderNow();toast("+5 minutes added");});
     document.getElementById("nowNotesBtn").addEventListener("click",()=>{state.view=todayName();openEdit(cur.id,"notes");});
     document.getElementById("nowAiBtn").addEventListener("click",()=>setScreen("ai"));
+    wireWorklog(cur);
   } else {
+    const dayOver=!next&&list.length>0;
     stage.innerHTML=`
       <div class="now-kicker">${todayName().toUpperCase()} · ${t.full}</div>
-      <div class="now-pillar" style="--c:#3A3F4D"><span class="pdot"></span>Open time</div>
-      <h2 class="now-title">Nothing scheduled right now.</h2>
+      <div class="now-pillar" style="--c:#3A3F4D"><span class="pdot"></span>${dayOver?"Day complete":"Open time"}</div>
+      <h2 class="now-title">${dayOver?"Every block is behind you.":"Nothing scheduled right now."}</h2>
       ${next
         ? `<p class="now-empty">Breathe. Your next block is coming up.</p>
            <div class="now-next" style="margin-top:20px;">Up next — <b>${esc(next.title||"Untitled")}</b> <span class="mono">at ${fmt12(next.start).full}</span></div>`
-        : `<p class="now-empty">That's the whole day — everything left is yours.</p>`}
+        : `${debriefHtml()}`}
       ${statRowHtml()}
       <div class="now-btns">
         <button class="bigbtn ghost" onclick="setScreen('day')">View the day</button>
         <button class="bigbtn ghost" onclick="setScreen('ai')">Ask the AI</button>
       </div>
       ${finishHtml}`;
+    wireDebrief();
   }
 }
 
@@ -1005,41 +1264,61 @@ document.getElementById("dayTabs").addEventListener("click",e=>{
 });
 
 function dayBounds(list){
-  let s=6*60,e=23*60;
+  // the waking window: wake → lights-out. Sleep brackets it; stray blocks still extend it.
+  const S=sleepFor(state.view);
+  let s=wakeMinOf(S), e=toMin(S.bed);
+  if(e<=s) e=Math.min(1439,s+60); // degenerate config guard
   if(list.length){
     const mn=Math.min(...list.map(b=>toMin(b.start)));
     const mx=Math.max(...list.map(b=>toMin(b.start)+b.dur));
-    s=Math.min(s,Math.floor(mn/60)*60); e=Math.max(e,Math.ceil(mx/60)*60);
+    s=Math.min(s,mn); e=Math.max(e,mx);
   }
   return {s,e};
 }
 
 function renderLoadbar(){
+  // every minute of the 24h gets a purpose — sleep is planned time too
   const list=curList();
-  const total=list.reduce((a,b)=>a+b.dur,0);
-  const wake=17*60; // 6:00 → 23:00 window
-  const pct=Math.min(100,Math.round(total/wake*100));
-  const hot=pct>85;
+  const S=sleepFor(state.view);
+  const total=list.reduce((a,b)=>a+b.dur,0)+S.dur;
+  const pct=Math.min(100,Math.round(total/1440*100));
+  const over=total>1455, full=pct>=100&&!over;
+  const cap=over?`${durLabel(total-1440)} past 24h — resolve overlaps`
+    :full?"100% — day fully designed"
+    :pct+"% of your day designed";
   document.getElementById("loadbar").innerHTML=`
-    <div class="lb-track"><div class="lb-fill ${hot?"hot":""}" style="width:${pct}%"></div></div>
-    <div class="lb-cap"><span>${durLabel(total)} scheduled</span><span>${hot?"over-committed — leave slack":pct+"% of waking hours"}</span></div>`;
+    <div class="lb-track"><div class="lb-fill ${full?"full":""}" style="width:${pct}%"></div></div>
+    <div class="lb-cap"><span>${durLabel(Math.min(total,1440))} planned</span><span>${cap}</span></div>`;
 }
 
 const LOCK_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+const MOON_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+function nightCaps(){
+  // sleep wraps the day: the after-midnight tail caps the top, the evening head caps the bottom
+  const S=sleepFor(state.view), wake=wakeMinOf(S), bedM=toMin(S.bed);
+  const isToday=state.view===todayName(), n=nowMin();
+  const wk=fmt12(toHM(wake)), bd=fmt12(S.bed);
+  const top=`<div class="tl-cap wake ${isToday&&n<wake?"nowcap":""}" data-sleepcap role="button" tabindex="0" aria-label="Asleep until ${wk.full}">
+    ${MOON_SVG}<span>Asleep</span><span class="cap-time">until ${wk.t} ${wk.ap}</span></div>`;
+  const bot=`<div class="tl-cap bed ${isToday&&n>=bedM?"nowcap":""}" data-sleepcap role="button" tabindex="0" aria-label="Sleep at ${bd.full}">
+    ${MOON_SVG}<span>Sleep</span><span class="cap-time">${bd.t} ${bd.ap} · ${durLabel(S.dur)}</span></div>`;
+  return {top,bot};
+}
 function renderTimeline(){
   const tl=document.getElementById("timeline");
   const list=[...curList()]; sortDay(list);
-  renderLoadbar();
+  renderLoadbar(); renderSleepPill();
+  const caps=nightCaps();
   if(!list.length){
-    tl.innerHTML=`<div class="tl-empty">This day is empty.<br>Add a block, load the starter day, or design it with AI.
+    tl.innerHTML=caps.top+`<div class="tl-empty">This day is empty.<br>Add a block, load the starter day, or design it with AI.
       <div style="margin-top:16px;"><button class="chip-btn primary" id="emptyAiBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>Design this day with AI</button></div>
-    </div>`;
+    </div>`+caps.bot;
     return;
   }
   const {s:B0,e:B1}=dayBounds(list);
   const H=(B1-B0)*PXM;
-  let html=`<div class="tl-rail" style="height:${H}px">`;
-  for(let h=B0;h<=B1;h+=60){
+  let html=caps.top+`<div class="tl-rail" style="height:${H}px">`;
+  for(let h=Math.ceil(B0/60)*60;h<=B1;h+=60){
     const hm=fmt12(toHM(h));
     html+=`<div class="tl-hour" style="top:${(h-B0)*PXM}px"><span>${hm.t} ${hm.ap}</span></div>`;
   }
@@ -1061,16 +1340,15 @@ function renderTimeline(){
       <div class="tb-row">
         <span class="tb-title">${esc(b.title||"Untitled block")}</span>
         <span class="tb-time">${b.fixed?LOCK_SVG:""}${e12.t}–${end12.t} ${end12.ap} · ${durLabel(b.dur)}</span>
-        ${!short&&isToday?`<button class="tb-check" data-check="${b.id}" aria-label="Mark complete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>`:""}
       </div>
       ${!short?`<div class="tb-sub">${esc(b.action||P.label)}</div>`:""}
     </div>`;
   });
-  html+="</div>";
+  html+="</div>"+caps.bot;
   tl.innerHTML=html;
 }
 
-/* tap: check button toggles done; otherwise open edit sheet. Long-press + drag = reschedule. */
+/* tap: sleep caps open the sleep sheet; blocks open the edit sheet. Long-press + drag = reschedule. */
 const tlEl=document.getElementById("timeline");
 let drag=null;
 const HOLD_MS=280, MOVE_CANCEL=10;
@@ -1086,18 +1364,19 @@ tlEl.addEventListener("click",e=>{
     try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(_){}
     return;
   }
-  const chk=e.target.closest("[data-check]");
+  const chk=e.target.closest("[data-sleepcap]");
   if(chk){
-    const id=chk.dataset.check;
-    setDone(id,!isDone(id)); haptic(8); renderTimeline();
-    toast(isDone(id)?"Completed":"Unchecked");
+    openSleep();
     return;
   }
   const card=e.target.closest(".tblk");
   if(card) openEdit(card.dataset.id);
 });
 tlEl.addEventListener("keydown",e=>{
-  if(e.key==="Enter"){const card=e.target.closest(".tblk"); if(card)openEdit(card.dataset.id);}
+  if(e.key==="Enter"){
+    if(e.target.closest("[data-sleepcap]")){openSleep();return;}
+    const card=e.target.closest(".tblk"); if(card)openEdit(card.dataset.id);
+  }
 });
 tlEl.addEventListener("contextmenu",e=>{if(drag)e.preventDefault();});
 /* while a drag is armed, stop native scroll (dynamic touch-action doesn't apply mid-gesture) */
@@ -1106,7 +1385,6 @@ tlEl.addEventListener("touchmove",e=>{if(drag&&drag.armed)e.preventDefault();},{
 /* long-press drag to reschedule (rewrites start time, snap 5 min) */
 tlEl.addEventListener("pointerdown",e=>{
   const card=e.target.closest(".tblk"); if(!card)return;
-  if(e.target.closest("[data-check]"))return;
   const b=curList().find(x=>x.id===card.dataset.id); if(!b||b.fixed)return;
   drag={b,card,y0:e.clientY,pid:e.pointerId,startMin0:toMin(b.start),armed:false,moved:false,
     timer:setTimeout(()=>{
@@ -1124,7 +1402,8 @@ function onDragMove(e){
   if(e.cancelable)e.preventDefault();
   drag.moved=true;
   const dMin=Math.round(dy/PXM/5)*5;
-  const ns=Math.max(0,Math.min(1439-drag.b.dur,drag.startMin0+dMin));
+  const S=sleepFor(state.view), wk=wakeMinOf(S), bd=toMin(S.bed);
+  const ns=Math.max(wk,Math.min(Math.max(wk,bd-drag.b.dur),drag.startMin0+dMin));
   drag.b.start=toHM(ns);
   const list=curList(); const {s:B0}=dayBounds(list);
   drag.card.style.top=((ns-B0)*PXM)+"px";
@@ -1233,7 +1512,7 @@ function closeEdit(save=true){
   veil.classList.remove("on"); sheet.classList.remove("on");
   renderTimeline(); if(state.screen==="now")renderNow(); if(state.screen==="week")renderWeek();
 }
-veil.addEventListener("click",()=>{ if(openSheet==="pillar")closePillar(false); else closeEdit(true); });
+veil.addEventListener("click",()=>{ if(openSheet==="pillar")closePillar(false); else if(openSheet==="sleep")closeSleep(false); else closeEdit(true); });
 document.getElementById("esDone").addEventListener("click",()=>closeEdit(true));
 document.getElementById("esFixed").addEventListener("click",e=>{
   const el=e.currentTarget; el.classList.toggle("on");
@@ -1288,6 +1567,59 @@ function wireSwipeDismiss(headEl,sheetEl,onDismiss){
 wireSwipeDismiss(document.getElementById("sheetHead"),sheet,()=>closeEdit(true));
 wireSwipeDismiss(document.getElementById("psHead"),pillarSheet,()=>closePillar(false));
 
+/* ================================================================
+   SLEEP SHEET — bedtime + length; the block that brackets every day
+   ================================================================ */
+const sleepSheet=document.getElementById("sleepSheet");
+function renderSleepPill(){
+  const el=document.getElementById("sleepPill"); if(!el)return;
+  const S=sleepFor(state.view), ovr=!!state.sleepBy[state.view];
+  const bd=fmt12(S.bed), wk=fmt12(toHM(wakeMinOf(S)));
+  el.innerHTML=`${MOON_SVG}<span class="sp-lab">Sleep</span>${ovr?'<span class="sp-ovr">this day</span>':""}
+    <span class="sp-time">${bd.t} ${bd.ap} → ${wk.t} ${wk.ap} · ${durLabel(S.dur)}</span>`;
+}
+function updSleepHint(){
+  const bed=document.getElementById("ssBed").value||"22:30";
+  const dur=parseInt(document.getElementById("ssDur").value)||480;
+  const wk=fmt12(toHM(toMin(bed)+dur));
+  document.getElementById("ssWake").textContent=`Lights out ${fmt12(bed).full} — wake ${wk.full}. Planned, like every other minute.`;
+}
+function openSleep(){
+  const S=sleepFor(state.view), ovr=!!state.sleepBy[state.view];
+  document.getElementById("ssBed").value=S.bed;
+  const sel=document.getElementById("ssDur");
+  sel.value=String(S.dur); if(sel.selectedIndex<0)sel.value="480";
+  const t=document.getElementById("ssOnly");
+  t.classList.toggle("on",ovr); t.setAttribute("aria-checked",String(ovr));
+  document.getElementById("ssOnlySub").textContent=`Override ${DAY_FULL[state.view]||state.view} only; other days keep the default`;
+  updSleepHint();
+  openSheet="sleep";
+  veil.classList.add("on"); sleepSheet.classList.add("on");
+}
+function closeSleep(save){
+  if(save){
+    const bed=document.getElementById("ssBed").value||"22:30";
+    const dur=Math.max(240,Math.min(720,parseInt(document.getElementById("ssDur").value)||480));
+    const only=document.getElementById("ssOnly").classList.contains("on");
+    if(only) state.sleepBy[state.view]={bed,dur};
+    else { state.sleep={bed,dur}; delete state.sleepBy[state.view]; }
+    scheduleSave(); toast("Sleep updated");
+  }
+  openSheet=null;
+  veil.classList.remove("on"); sleepSheet.classList.remove("on");
+  if(state.screen==="day")renderTimeline();
+  if(state.screen==="week")renderWeek();
+}
+document.getElementById("sleepPill").addEventListener("click",openSleep);
+document.getElementById("ssDone").addEventListener("click",()=>closeSleep(true));
+document.getElementById("ssBed").addEventListener("input",updSleepHint);
+document.getElementById("ssDur").addEventListener("input",updSleepHint);
+document.getElementById("ssOnly").addEventListener("click",e=>{
+  const el=e.currentTarget; el.classList.toggle("on");
+  el.setAttribute("aria-checked",String(el.classList.contains("on")));
+});
+wireSwipeDismiss(document.getElementById("ssHead"),sleepSheet,()=>closeSleep(false));
+
 /* ---- Notes tab (journal + coach) ---- */
 function journalEntry(id){return (state.journal[todayKey()]||{})[id]||null;}
 function writeJournal(id,patch){
@@ -1295,7 +1627,7 @@ function writeJournal(id,patch){
   state.journal[k]=state.journal[k]||{};
   const e=state.journal[k][id]||{rating:null,text:""};
   Object.assign(e,patch,{ts:Date.now()});
-  if(!e.rating&&!(e.text||"").trim()){delete state.journal[k][id];if(!Object.keys(state.journal[k]).length)delete state.journal[k];}
+  if(!e.rating&&!(e.text||"").trim()&&!(e.log&&e.log.length)){delete state.journal[k][id];if(!Object.keys(state.journal[k]).length)delete state.journal[k];}
   else state.journal[k][id]=e;
   scheduleSave();
 }
@@ -1303,9 +1635,20 @@ function journalHistoryFor(id,limit=20){
   const out=[];
   Object.keys(state.journal||{}).sort().reverse().forEach(dk=>{
     const e=state.journal[dk]&&state.journal[dk][id];
-    if(e&&out.length<limit)out.push({date:dk,rating:e.rating||null,text:e.text||""});
+    if(e&&out.length<limit)out.push({date:dk,rating:e.rating||null,text:e.text||"",log:e.log||[]});
   });
   return out;
+}
+
+/* ---- work log: timestamped proof-of-work entries during a live block ---- */
+function worklogOf(id){const e=(state.journal[todayKey()]||{})[id];return (e&&e.log)||[];}
+function pushWorklog(id,text){
+  const k=todayKey();
+  state.journal[k]=state.journal[k]||{};
+  const e=state.journal[k][id]=state.journal[k][id]||{rating:null,text:""};
+  (e.log=e.log||[]).push({m:nowMin(),text:text.trim()});
+  e.ts=Date.now();
+  scheduleSave();
 }
 function renderNotesTab(b){
   const e=journalEntry(b.id)||{rating:null,text:""};
@@ -1318,6 +1661,7 @@ function renderNotesTab(b){
       hist.map(h=>`<div class="jh-item">
         <div class="jh-meta"><span>${h.date}</span>${h.rating?`<span class="r">${h.rating}/10</span>`:""}</div>
         ${h.text?`<div class="jh-text">${esc(h.text)}</div>`:""}
+        ${(h.log&&h.log.length)?`<div class="jh-text" style="color:var(--muted);">${h.log.map(l=>`<span class="mono" style="font-size:10px;color:var(--dim);">${fmt12(toHM(l.m)).t}</span> ${esc(l.text)}`).join("<br>")}</div>`:""}
       </div>`).join("")
     : `<div class="jh-empty">No past entries for this block yet. Rate today and leave a note — the AI learns from these.</div>`;
 }
@@ -1336,11 +1680,37 @@ document.getElementById("jrnText").addEventListener("input",e=>{
   const id=editingId, v=e.target.value;
   jrnSaveT=setTimeout(()=>writeJournal(id,{text:v}),600);
 });
+document.getElementById("sopBtn").addEventListener("click",async ()=>{
+  if(!editingId)return;
+  const b=curList().find(x=>x.id===editingId); if(!b)return;
+  const st=document.getElementById("coachStatus"), er=document.getElementById("coachError"), box=document.getElementById("coachBox");
+  er.classList.remove("on"); st.classList.add("on"); box.innerHTML="";
+  st.querySelector("span:last-child").textContent="Distilling your work logs…";
+  try{
+    const hist=journalHistoryFor(b.id,14).filter(h=>h.log&&h.log.length)
+      .map(h=>({date:h.date,log:h.log.map(l=>toHM(l.m)+" "+l.text)}));
+    const res=await window.CGLAI.generateSOP({
+      block:{title:b.title||"Untitled",pillar:pillarOf(b).label,dur:b.dur,action:b.action||""},
+      entries:hist,
+    });
+    box.innerHTML=`<div class="coach-card">
+      <div style="font-weight:700;font-size:13.5px;color:var(--gold);">${esc(res.title)}</div>
+      <ol style="margin:8px 0 0 18px;font-size:13px;line-height:1.7;color:var(--text);">${res.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+      <div class="rc-btns"><button class="chip-btn" id="sopCopyBtn">Copy SOP</button></div>
+    </div>`;
+    document.getElementById("sopCopyBtn").addEventListener("click",()=>{
+      const txt=res.title+"\n"+res.steps.map((s,i)=>(i+1)+". "+s).join("\n");
+      if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast("SOP copied"),()=>toast("Copy failed"));
+    });
+  }catch(err){er.textContent=String(err.message||err);er.classList.add("on");}
+  st.classList.remove("on");
+});
 document.getElementById("coachBtn").addEventListener("click",async ()=>{
   if(!editingId)return;
   const b=curList().find(x=>x.id===editingId); if(!b)return;
   const st=document.getElementById("coachStatus"), er=document.getElementById("coachError"), box=document.getElementById("coachBox");
   er.classList.remove("on"); st.classList.add("on"); box.innerHTML="";
+  st.querySelector("span:last-child").textContent="Reading your notes…";
   try{
     const res=await window.CGLAI.coachBlock({
       block:{title:document.getElementById("esName").value.trim()||b.title||"Untitled",
@@ -1453,14 +1823,16 @@ function renderWeek(){
     document.querySelectorAll("#pillarGauges .p").forEach(c=>{c.style.strokeDashoffset=c.dataset.target;});
   }));
 }
-/* week donut: full ring = all 168h; pillar slices + a muted Unscheduled slice */
+/* week donut: full ring = all 168h; pillar slices + sleep + a muted Unplanned slice */
 const WD_R=60, WD_C=2*Math.PI*WD_R, WEEK_MIN=168*60;
 function renderWeekDonut(sums){
-  const total=Object.values(sums).reduce((a,b)=>a+b,0);
+  const sleepMin=DAYS.reduce((a,d)=>a+sleepFor(d).dur,0);
+  const total=Object.values(sums).reduce((a,b)=>a+b,0)+sleepMin;
   const slices=pillarKeys()
     .map(k=>({label:state.pillars[k].label,color:state.pillars[k].color,min:sums[k]||0,free:false}))
     .filter(s=>s.min>0);
-  slices.push({label:"Free time",color:"rgba(255,255,255,.10)",min:Math.max(0,WEEK_MIN-total),free:true});
+  slices.push({label:"Sleep",color:"#7A7FAB",min:sleepMin,free:false});
+  slices.push({label:"Unplanned",color:"rgba(255,255,255,.10)",min:Math.max(0,WEEK_MIN-total),free:true});
   let acc=0;
   const GAP=slices.length>1?2:0;
   const circles=slices.map(s=>{
@@ -1596,7 +1968,8 @@ function journalSummary(maxEntries=24){
   Object.keys(state.journal||{}).sort().reverse().slice(0,14).forEach(dk=>{
     Object.entries(state.journal[dk]||{}).forEach(([bid,e])=>{
       if(out.length>=maxEntries)return;
-      out.push({date:dk,block:titleOf(bid),rating:e.rating||null,note:(e.text||"").slice(0,140)});
+      out.push({date:dk,block:titleOf(bid),rating:e.rating||null,note:(e.text||"").slice(0,140),
+        worklog:(e.log||[]).slice(-6).map(l=>toHM(l.m)+" "+l.text.slice(0,80))});
     });
   });
   return out;
@@ -1614,6 +1987,7 @@ async function runAI(){
   document.getElementById("aiGoBtn").disabled=true;
   try{
     const viewDay=DAYS.includes(state.view)?state.view:todayName();
+    syncAiWindow(viewDay);
     const plan=await window.CGLAI.planDay({
       dateISO:todayKey(), viewDay, todayName:todayName(), nowHM:toHM(nowMin()),
       daysCtx:state.days, pillars:state.pillars, request:req, journal:journalSummary(),
@@ -1731,6 +2105,7 @@ document.getElementById("aiApplyBtn").addEventListener("click",()=>{
   if(!sel.length){toast("Every change is declined — nothing to apply");return;}
   const day=pendingPlan.day;
   snapshot={day, blocks:JSON.parse(JSON.stringify(state.days[day]||[]))};
+  syncAiWindow(day);
   const out=window.CGLAI.applyOps(state.days[day]||[], sel, uid);
   state.days[day]=out.blocks;
   scheduleSave();
@@ -1777,6 +2152,7 @@ document.getElementById("reviewBtn").addEventListener("click",async ()=>{
   try{
     const res=await window.CGLAI.weeklyReview({
       days:state.days, history:state.history, pillars:state.pillars, todayISO:todayKey(), journal:state.journal,
+      adherence:adherenceStats(),
     });
     let html="";
     if(res.win) html+=`<div class="rev-card rev-win"><div class="rc-title">Win of the week</div><div class="rc-body">${esc(res.win)}</div></div>`;
@@ -1805,6 +2181,7 @@ document.getElementById("revCards").addEventListener("click",e=>{
       const byDay={};
       s.ops.forEach(o=>{(byDay[o.day||todayName()]=byDay[o.day||todayName()]||[]).push(o);});
       Object.keys(byDay).forEach(day=>{
+        syncAiWindow(day);
         const out=window.CGLAI.applyOps(state.days[day]||[], byDay[day], uid);
         state.days[day]=out.blocks;
       });
@@ -1855,6 +2232,11 @@ function hydrate(remote){
     state.history=remote.history||state.history||{};
     state.journal=remote.journal||state.journal||{};
     if(remote.pillars)state.pillars=remote.pillars;
+    if(remote.sleep)state.sleep=remote.sleep;
+    if(remote.sleepBy)state.sleepBy=remote.sleepBy;
+    if(remote.prefs)state.prefs=remote.prefs;
+    if(remote.dayplans)state.dayplans=remote.dayplans;
+    if(remote.debrief)state.debrief=remote.debrief;
     if(remote.view&&DAYS.includes(remote.view))state.view=remote.view;
     migrate(state);
     let mx=0;DAYS.forEach(d=>(state.days[d]||[]).forEach(b=>{const n=parseInt((b.id||"").replace(/\D/g,""))||0;mx=Math.max(mx,n);}));
@@ -1868,10 +2250,11 @@ function hydrate(remote){
 }
 window.CGL_APP = { docId:"routine", bootLocal, hydrate, getState:()=>persistable(), setStatus:setSave };
 
-/* live ticks */
-setInterval(()=>{ if(state.screen==="now")renderNow(); updateAurora(); renderMast(); },1000*30);
+/* live ticks — never re-render NOW while the user is typing (work log / debrief) or a debrief is in flight */
+const nowUiBusy=()=>{const a=document.activeElement;return debriefBusy||!!(a&&(a.id==="wlIn"||a.id==="dbText"));};
+setInterval(()=>{ if(state.screen==="now"&&!nowUiBusy())renderNow(); updateAurora(); renderMast(); },1000*30);
 setInterval(()=>{ // per-second only when a block is live (cheap re-render of ring numbers)
-  if(state.screen!=="now")return;
+  if(state.screen!=="now"||nowUiBusy())return;
   const {cur}=currentAndNext(); if(cur)renderNow();
 },1000);
 setInterval(()=>{ if(state.screen==="day")renderTimeline(); },60000);

@@ -73,6 +73,17 @@ function sanitize(v) {
 const bySort = (blocks) => [...blocks].sort((a, b) => toMin(a.start) - toMin(b.start));
 
 /**
+ * The waking window — sleep brackets every day, so scheduling only ever
+ * happens between wake and lights-out. The app syncs this from its sleep
+ * setting before each AI call; defaults keep legacy behavior sane.
+ */
+let DAY_WIN = { start: 6 * 60 + 30, end: 22 * 60 + 30 };
+function setDayWindow(w) {
+  if (w && Number.isFinite(w.start) && Number.isFinite(w.end) && w.end > w.start)
+    DAY_WIN = { start: Math.max(0, w.start), end: Math.min(24 * 60, w.end) };
+}
+
+/**
  * Cascade-forward repair (the proven primitive):
  * anchors (fixed:true) never move; flexible blocks are pushed forward to the
  * nearest valid slot, shortened toward minMinutes when squeezed against an
@@ -80,7 +91,7 @@ const bySort = (blocks) => [...blocks].sort((a, b) => toMin(a.start) - toMin(b.s
  * Deterministic and guaranteed to converge.
  */
 function repairSchedule(blocks) {
-  const DAY_END = 24 * 60;
+  const DAY_END = DAY_WIN.end;
   const fixed = bySort(blocks.filter((b) => b.fixed));
   const flex = bySort(blocks.filter((b) => !b.fixed));
   const unplaceable = [];
@@ -101,7 +112,7 @@ function repairSchedule(blocks) {
   const overlapsAnchor = (s, d) => anchors.find((a) => s < toMin(a.start) + a.dur && s + d > toMin(a.start));
 
   for (const b of flex) {
-    let s = toMin(b.start);
+    let s = Math.max(DAY_WIN.start, toMin(b.start)); // never before wake
     let d = b.dur;
     const minD = Math.min(d, Math.max(5, b.minMinutes || 15));
     // push past any already-placed block it overlaps (anchors + earlier flex)
@@ -261,6 +272,7 @@ Hard rules:
 - Add a 15-minute buffer before and after new external appointments (leave gaps; do not create buffer blocks).
 - Prefer shifting blocks LATER the same day (past time is gone). Respect each pillar's preferred window when choosing a new slot.
 - Respect what's already done: don't move blocks that end before "now".
+- The user is only awake between waking_window.wake and waking_window.sleep. Never place or move a block outside that window — sleep is planned time and non-negotiable.
 - Resolve times like "2pm" or "in an hour" against the provided date and current time.
 - Each change carries a one-line reason a human will read, tied to pillars ("Moved your run so family dinner stays put").
 - If recent_journal entries are provided (the user's per-block efficiency ratings and notes), let them inform WHERE things land: avoid re-placing work into slots the user consistently rates poorly, and respect what the notes say worked.
@@ -275,6 +287,7 @@ async function rearrangeDay({ dateISO, dayName, nowHM, blocks, pillars, request,
       start: b.start, end: toHM(toMin(b.start) + b.dur), dur: b.dur,
       fixed: !!b.fixed, priority: b.priority || 3, min_minutes: b.minMinutes || 15, type: b.type || "shallow",
     })),
+    waking_window: { wake: toHM(DAY_WIN.start), sleep: toHM(DAY_WIN.end) },
     recent_journal: (journal || []).slice(0, 24),
     request,
   };
@@ -364,7 +377,7 @@ const planSchema = (pillarKeys) => {
             start: { type: "string", description: "HH:MM 24h" },
             dur: { type: "integer", description: "minutes" },
             action: { type: "string", description: "verb-first: exactly what happens in this block" },
-            type: { type: "string", enum: ["deep", "shallow", "admin", "recovery", "social", "meal", "sleep", "personal"] },
+            type: { type: "string", enum: ["deep", "shallow", "admin", "recovery", "social", "meal", "personal"] },
             priority: { type: "integer", description: "1 critical … 4 low" },
           },
         },
@@ -384,7 +397,7 @@ Set target_day to the weekday the request names ("Sunday" → "Sun", "Wednesday"
 
 COMPOSE rules:
 - Blocks with "fixed": true on the target day are ANCHORS. They stay exactly where they are — do NOT include them in day_blocks, and leave their time windows empty so nothing collides with them.
-- Design a realistic wake-to-sleep day (roughly 06:30–22:30) in the spirit of the request. Concrete titles, a verb-first action for every block, right-sized durations (deep focus 60–150m, meals 30–45m, breaks 10–20m, learning 45–90m). No overlaps.
+- Design a realistic day that fills the user's waking_window (wake → sleep, provided in the payload) in the spirit of the request. Never schedule outside that window — sleep brackets the day and is non-negotiable. Concrete titles, a verb-first action for every block, right-sized durations (deep focus 60–150m, meals 30–45m, breaks 10–20m, learning 45–90m). No overlaps.
 - Respect each pillar's preferred_window. Lean toward pillars that are under-fed against their weekly_goal_h. Keep the day human: include meals, at least one recovery break, and a wind-down before bed.
 - If the request blends intents ("rest + learning + prep for the week"), balance them across the day instead of filling it with one pillar.
 - Use recent_journal to place demanding blocks where the user historically performs well and to avoid patterns they rated poorly.
@@ -408,6 +421,7 @@ async function planDay({ dateISO, viewDay, todayName, nowHM, daysCtx, pillars, r
     date: dateISO, today: todayName, viewing_day: viewDay, now: nowHM,
     pillars: Object.fromEntries(Object.entries(pillars || {}).map(([k, p]) => [k, { label: p.label, weight: p.weight, preferred_window: p.window, weekly_goal_h: p.targetH || 0 }])),
     week: Object.fromEntries(WEEK_DAYS.map((d) => [d, compactBlocks((daysCtx || {})[d])])),
+    waking_window: { wake: toHM(DAY_WIN.start), sleep: toHM(DAY_WIN.end) },
     recent_journal: (journal || []).slice(0, 24),
     request,
   };
@@ -602,13 +616,14 @@ function runRules({ days, history, pillars, journal }) {
       });
     }
 
-    // R12 over-commitment
+    // R12 unplanned time — the app's thesis is a purpose for every waking hour
     const total = list.reduce((a, b) => a + b.dur, 0);
-    if (total > 17 * 60 * 0.85) {
+    const wakingMin = DAY_WIN.end - DAY_WIN.start;
+    if (wakingMin - total > 120) {
       findings.push({
-        rule: "over-commitment", severity: 1,
-        title: `${d} is over-committed`,
-        body: `${(total / 60).toFixed(1)}h scheduled leaves no slack — one overrun cascades through the whole day. Plan to do less; protect ~15% open time.`,
+        rule: "unplanned-time", severity: 2,
+        title: `${d} leaves ${((wakingMin - total) / 60).toFixed(1)}h without a purpose`,
+        body: `Only ${(total / 60).toFixed(1)}h of the ${(wakingMin / 60).toFixed(1)}h waking window is designed. Unplanned time becomes whatever you feel like doing — decide it in advance instead.`,
       });
     }
 
@@ -686,7 +701,7 @@ const REVIEW_SCHEMA = {
 
 const REVIEW_SYSTEM = `You are the weekly coach inside a personal routine app. You are given machine-computed findings about the user's actual week (they are already correct — do not invent new ones, do not drop the numbers).
 
-You may also receive recent_journal — the user's own per-block efficiency ratings (1-10) and notes. Use them only to sharpen the wording of a finding (quote what the user themselves observed); never invent findings from them.
+You may also receive recent_journal — the user's own per-block efficiency ratings (1-10) and notes — and adherence — their actual completion counts per block over the last month. Use them only to sharpen the wording of a finding (quote what the user themselves observed, cite their real completion numbers plainly); never invent findings from them.
 
 Rephrase up to 3 findings as coach cards via the tool. Voice rules:
 - Lead with specifics: name the exact day, block, and numbers from the finding.
@@ -708,8 +723,17 @@ function journalDigest(days, journal, maxEntries = 24) {
   return out;
 }
 
-async function weeklyReview({ days, history, pillars, todayISO, journal }) {
+async function weeklyReview({ days, history, pillars, todayISO, journal, adherence }) {
   const findings = runRules({ days, history, pillars, journal });
+  // the user's own record outranks heuristics: surface the worst follow-through gap first
+  (adherence || []).filter((a) => a.planned >= 4 && a.rate < 50).slice(0, 1).forEach((a) => {
+    findings.unshift({
+      rule: "adherence", severity: 1,
+      title: `"${a.title}" — done ${a.done} of ${a.planned} times`,
+      body: `Your own record: ${a.rate}% follow-through over the last weeks. Move it to a slot with real energy, shrink it to a starter version, or admit it's not a priority and give that time a different purpose.`,
+    });
+  });
+  findings.splice(3);
   const win = computeWin({ days, history });
 
   // Graceful degradation: no endpoint → rules-engine phrasing straight through.
@@ -729,6 +753,7 @@ async function weeklyReview({ days, history, pillars, todayISO, journal }) {
       date: todayISO,
       findings: findings.map((f, i) => ({ index: i, rule: f.rule, title: f.title, detail: f.body, has_fix: !!f.ops })),
       recent_journal: journalDigest(days, journal),
+      adherence: (adherence || []).slice(0, 8),
       win_hint: win || "",
     }),
     toolName: "submit_review",
@@ -785,9 +810,101 @@ async function coachBlock({ block, pastNotes, today }) {
   return { tip: out.tip, action_hint: out.action_hint || "" };
 }
 
+/* =====================================================================
+   FEATURE E — eveningDebrief: close the loop; edit tomorrow from today's record
+   ===================================================================== */
+const DEBRIEF_SCHEMA = {
+  type: "object", additionalProperties: false,
+  required: ["reflection", "suggestions"],
+  properties: {
+    reflection: { type: "string", description: "3-4 sentences: honest, warm read of the day against the plan, citing the user's own numbers and words. No guilt." },
+    suggestions: {
+      type: "array",
+      items: {
+        type: "object", additionalProperties: false,
+        required: ["title", "body", "kind", "block_title", "day", "start", "dur", "pillar"],
+        properties: {
+          title: { type: "string", description: "short card title" },
+          body: { type: "string", description: "1-2 sentences: the pattern in today's data, then the concrete change" },
+          kind: { type: "string", enum: ["move", "shrink", "drop", "add", "none"] },
+          block_title: { type: "string", description: "exact title of the block to change (or the new block's title for add); empty for kind none" },
+          day: { type: "string", description: "weekday the change applies to: Mon Tue Wed Thu Fri Sat Sun; empty = tomorrow" },
+          start: { type: "string", description: "HH:MM for move/add; empty string otherwise" },
+          dur: { type: "integer", description: "minutes for shrink/add; 0 otherwise" },
+          pillar: { type: "string", description: "pillar key for add; empty string otherwise" },
+        },
+      },
+    },
+  },
+};
+
+const DEBRIEF_SYSTEM = `You are the evening-debrief coach inside CHRIS·OS, a routine app whose whole philosophy is that every minute of the day gets a purpose decided in advance.
+
+You receive today's planned blocks (with done flags and timestamped work-log entries), the user's own debrief note, their recent adherence record, their pillars, and tomorrow's current plan. Answer only via the tool.
+
+reflection: 3-4 sentences reading the day honestly against the plan — cite their real numbers and their own words. Identity-based and warm; zero guilt.
+
+suggestions: up to 3 concrete changes to TOMORROW's plan that today's evidence supports. Each is one of:
+- move (block_title + start): the block keeps failing in its slot; put it where the user's data says they have energy
+- shrink (block_title + dur): chronic overrun or skip; make it small enough to actually happen
+- drop (block_title): it has not earned its minutes; that time gets a better purpose
+- add (block_title + start + dur + pillar): something today proved is missing
+- none: an observation worth acting on manually (no automatic change)
+Rules: never touch blocks marked fixed. Stay inside waking_window. Prefer the smallest change the evidence supports. If today went to plan, return fewer suggestions — or none.`;
+
+async function eveningDebrief({ dateISO, dayName, tomorrowName, todayPlan, tomorrowPlan, note, adherence, pillars }) {
+  const out = await callClaude({
+    model: cfg.modelMain,
+    system: DEBRIEF_SYSTEM,
+    user: JSON.stringify({
+      date: dateISO, day: dayName, tomorrow: tomorrowName,
+      waking_window: { wake: toHM(DAY_WIN.start), sleep: toHM(DAY_WIN.end) },
+      today_plan: todayPlan,
+      tomorrow_plan: tomorrowPlan,
+      user_note: note || "",
+      adherence: (adherence || []).slice(0, 8),
+      pillars: Object.fromEntries(Object.entries(pillars || {}).map(([k, p]) => [k, { label: p.label, weight: p.weight }])),
+    }),
+    toolName: "submit_debrief",
+    schema: DEBRIEF_SCHEMA,
+    maxTokens: 2000,
+  });
+  return { reflection: out.reflection || "", suggestions: (out.suggestions || []).slice(0, 3) };
+}
+
+/* =====================================================================
+   FEATURE F — generateSOP: distill work-log entries into a repeatable procedure
+   ===================================================================== */
+const SOP_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["title", "steps"],
+  properties: {
+    title: { type: "string", description: "short SOP name, e.g. 'Deep work — client builds'" },
+    steps: { type: "array", items: { type: "string", description: "one imperative step, 5-10 total" } },
+  },
+};
+
+const SOP_SYSTEM = `You turn a user's timestamped work-log entries for one recurring block into a Standard Operating Procedure — the repeatable sequence their own best sessions actually follow.
+Use ONLY what the logs show they really do (plus the block's set action). Order steps the way the timestamps suggest. Merge duplicates across days; concrete, verb-first wording. 5-10 steps. If the logs are too thin, produce the best 5-step starter SOP for this block's stated action and say so in the title.`;
+
+async function generateSOP({ block, entries }) {
+  const out = await callClaude({
+    model: cfg.modelMain,
+    system: SOP_SYSTEM,
+    user: JSON.stringify({
+      block: { title: block.title || "Untitled", pillar: block.pillar, minutes: block.dur, set_action: block.action || "" },
+      logs: entries,
+    }),
+    toolName: "submit_sop",
+    schema: SOP_SCHEMA,
+    maxTokens: 1200,
+  });
+  if (!out.steps || !out.steps.length) throw new Error("No SOP came back. Log a few work sessions first.");
+  return out;
+}
+
 /* ---------------- expose ---------------- */
 window.CGLAI = {
-  getConfig, setConfig,
-  planDay, rearrangeDay, fillBlock, weeklyReview, coachBlock,
+  getConfig, setConfig, setDayWindow,
+  planDay, rearrangeDay, fillBlock, weeklyReview, coachBlock, eveningDebrief, generateSOP,
   applyOps, repairSchedule, hasOverlap, diffSchedules, runRules,
 };
