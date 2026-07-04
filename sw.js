@@ -1,4 +1,4 @@
-const CACHE = 'chris-os-v10';
+const CACHE = 'chris-os-v11';
 const ASSETS = [
   '/', '/routine/',
   '/cloud.js', '/ai.js', '/manifest.json', '/icon.svg', '/icon-180.png', '/icon-512.png'

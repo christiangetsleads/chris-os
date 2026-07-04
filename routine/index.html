@@ -177,9 +177,10 @@
   .tl-rail{position:relative;margin-left:56px;border-left:1px solid rgba(255,255,255,.06);}
   .tl-hour{position:absolute;left:-56px;right:0;border-top:1px dashed rgba(255,255,255,.045);pointer-events:none;}
   .tl-hour span{position:absolute;top:-8px;left:0;width:48px;text-align:right;font-family:var(--mono);font-size:9.5px;color:#454B5C;letter-spacing:.02em;padding-right:6px;}
-  .tl-nowline{position:absolute;left:-56px;right:0;border-top:1.5px solid var(--gold);z-index:5;pointer-events:none;
+  .tl-nowline{position:absolute;left:-56px;width:52px;right:auto;border-top:1.5px solid var(--gold);z-index:5;pointer-events:none;
     box-shadow:0 0 12px rgba(230,184,77,.5);}
-  .tl-nowline::before{content:"";position:absolute;left:50px;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(230,184,77,.6);}
+  .tl-nowline::before{content:"";position:absolute;right:-3px;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(230,184,77,.6);}
+  .tl-nowline .nowlab{position:absolute;right:8px;top:-16px;font-size:9.5px;color:var(--gold);letter-spacing:.02em;white-space:nowrap;}
 
   .tblk{position:absolute;left:10px;right:2px;border-radius:12px;overflow:hidden;cursor:pointer;
     background:linear-gradient(175deg,rgba(255,255,255,.045),rgba(255,255,255,0) 42%),
@@ -192,19 +193,17 @@
   .tblk.done{opacity:.4;}
   .tblk.done .tb-title{text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px;}
   .tblk.dragging{opacity:.92;z-index:20;box-shadow:0 16px 40px -8px rgba(0,0,0,.8),0 0 0 1.5px var(--c);transition:none;}
-  .tblk .tb-row{display:flex;align-items:baseline;gap:8px;min-width:0;}
+  .tblk .tb-row{display:flex;align-items:center;gap:8px;min-width:0;}
   .tblk .tb-title{font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;}
   .tblk .tb-time{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;}
   .tblk .tb-time svg{width:9px;height:9px;color:var(--dim);}
   .tblk .tb-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
-  .tblk .tb-check{position:absolute;right:7px;bottom:6px;width:27px;height:27px;border-radius:50%;
+  .tblk .tb-check{flex-shrink:0;width:23px;height:23px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);color:var(--dim);background:rgba(7,8,13,.5);
     transition:background .25s var(--ease),transform .25s var(--ease);}
-  .tblk .tb-check svg{width:13px;height:13px;}
+  .tblk .tb-check svg{width:12px;height:12px;}
   .tblk.done .tb-check{background:var(--accent);border-color:var(--accent);color:#052221;animation:checkpop .3s var(--ease);}
   @keyframes checkpop{0%{transform:scale(.7);}60%{transform:scale(1.14);}100%{transform:scale(1);}}
-  .tblk .ai-spark{position:absolute;right:9px;top:7px;color:var(--gold);filter:drop-shadow(0 0 5px rgba(230,184,77,.5));}
-  .tblk .ai-spark svg{width:11px;height:11px;}
   .tblk.short{padding:1px 11px 0;display:flex;align-items:center;}
   .tblk.short .tb-row{flex:1;}
   .tblk.short .tb-sub,.tblk.short .tb-check{display:none;}
@@ -507,10 +506,10 @@
     <h2>Tell the day what to do. <b>It reshapes itself.</b></h2>
     <p>Tweak a day or design one from scratch — "dentist at 2pm" moves things around, "make Sunday a rest and learning day" builds the whole schedule. Anchors stay locked, nothing gets silently dropped.</p>
     <div class="cmdbox">
-      <textarea id="aiInput" placeholder="e.g. I have a dentist appointment at 2pm for an hour…" aria-label="Describe what you want to change about your day"></textarea>
+      <textarea id="aiInput" placeholder="e.g. I have a dentist appointment at 2pm for an hour…" aria-label="Describe how you want your day to run"></textarea>
       <div class="cmd-actions">
         <button class="micbtn" id="micBtn" aria-label="Dictate" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg></button>
-        <button class="gobtn" id="aiGoBtn">Rearrange <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="gobtn" id="aiGoBtn">Plan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
     </div>
     <div class="ai-examples">
@@ -520,7 +519,7 @@
       <button data-ex="Push my workout to the evening, I slept badly">Move workout later</button>
       <button data-ex="Clear my afternoon — family emergency">Clear afternoon</button>
     </div>
-    <div class="ai-status" id="aiStatus"><span class="spin"></span><span>Rearranging your day…</span></div>
+    <div class="ai-status" id="aiStatus"><span class="spin"></span><span>Working on your day…</span></div>
     <div class="ai-error" id="aiError"></div>
 
     <div class="ai-result" id="aiResult">
@@ -548,7 +547,7 @@
         </div>
         <div class="row2" style="margin-top:14px;">
           <div class="set-row">
-            <label for="setModelMain">Rearrange / review model</label>
+            <label for="setModelMain">Planning / review model</label>
             <select class="in" id="setModelMain">
               <option value="claude-sonnet-5">Sonnet 5 (default)</option>
               <option value="claude-opus-4-8">Opus 4.8</option>
@@ -596,6 +595,10 @@
   </div>
 
   <div class="stab on" id="tab-details">
+    <div class="tglrow" id="esCompleteRow" style="margin-top:4px;display:none;">
+      <div><div class="lab">Completed today</div><div class="sub">Counts toward today's score and streak</div></div>
+      <button class="tgl" id="esComplete" role="switch" aria-checked="false" aria-label="Mark complete"></button>
+    </div>
     <div class="row2">
       <div class="set-row"><label for="esName">Block name</label><input class="in" id="esName" placeholder="e.g. Deep work block 1"></div>
     </div>
@@ -1028,7 +1031,9 @@ function renderTimeline(){
   const list=[...curList()]; sortDay(list);
   renderLoadbar();
   if(!list.length){
-    tl.innerHTML=`<div class="tl-empty">This day is empty.<br>Add a block, load the starter day, or tell the AI what you want to get done.</div>`;
+    tl.innerHTML=`<div class="tl-empty">This day is empty.<br>Add a block, load the starter day, or design it with AI.
+      <div style="margin-top:16px;"><button class="chip-btn primary" id="emptyAiBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>Design this day with AI</button></div>
+    </div>`;
     return;
   }
   const {s:B0,e:B1}=dayBounds(list);
@@ -1041,7 +1046,7 @@ function renderTimeline(){
   const isToday=state.view===todayName();
   if(isToday){
     const n=nowMin();
-    if(n>=B0&&n<=B1) html+=`<div class="tl-nowline" style="top:${(n-B0)*PXM}px"></div>`;
+    if(n>=B0&&n<=B1) html+=`<div class="tl-nowline" style="top:${(n-B0)*PXM}px"><span class="nowlab mono">${fmt12(toHM(n)).t}</span></div>`;
   }
   const n=nowMin();
   list.forEach(b=>{
@@ -1056,10 +1061,9 @@ function renderTimeline(){
       <div class="tb-row">
         <span class="tb-title">${esc(b.title||"Untitled block")}</span>
         <span class="tb-time">${b.fixed?LOCK_SVG:""}${e12.t}–${end12.t} ${end12.ap} · ${durLabel(b.dur)}</span>
+        ${!short&&isToday?`<button class="tb-check" data-check="${b.id}" aria-label="Mark complete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>`:""}
       </div>
       ${!short?`<div class="tb-sub">${esc(b.action||P.label)}</div>`:""}
-      ${b.ai?`<span class="ai-spark" title="AI placed"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg></span>`:""}
-      ${!short&&isToday?`<button class="tb-check" data-check="${b.id}" aria-label="Mark complete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>`:""}
     </div>`;
   });
   html+="</div>";
@@ -1073,6 +1077,15 @@ const HOLD_MS=280, MOVE_CANCEL=10;
 
 tlEl.addEventListener("click",e=>{
   if(drag&&drag.moved){return;}
+  if(e.target.closest("#emptyAiBtn")){
+    const dayFull=DAY_FULL[state.view]||state.view;
+    setScreen("ai");
+    const inp=document.getElementById("aiInput");
+    inp.value=`Design my ${dayFull} around `;
+    inp.focus();
+    try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(_){}
+    return;
+  }
   const chk=e.target.closest("[data-check]");
   if(chk){
     const id=chk.dataset.check;
@@ -1184,6 +1197,10 @@ function openEdit(id,tab){
   document.getElementById("esTrigger").value=b.trigger||"";
   const fx=document.getElementById("esFixed");
   fx.classList.toggle("on",!!b.fixed); fx.setAttribute("aria-checked",String(!!b.fixed));
+  const compRow=document.getElementById("esCompleteRow"), comp=document.getElementById("esComplete");
+  const isTodayBlock=state.view===todayName();
+  compRow.style.display=isTodayBlock?"flex":"none";
+  if(isTodayBlock){ const d=isDone(id); comp.classList.toggle("on",d); comp.setAttribute("aria-checked",String(d)); }
   document.getElementById("esPresets").innerHTML=[15,30,45,60,90,120].map(n=>`<button data-dur="${n}">${durLabel(n)}</button>`).join("");
   document.getElementById("fillChips").innerHTML="";
   document.getElementById("fillApplyRow").style.display="none";
@@ -1221,6 +1238,15 @@ document.getElementById("esDone").addEventListener("click",()=>closeEdit(true));
 document.getElementById("esFixed").addEventListener("click",e=>{
   const el=e.currentTarget; el.classList.toggle("on");
   el.setAttribute("aria-checked",String(el.classList.contains("on")));
+});
+document.getElementById("esComplete").addEventListener("click",e=>{
+  if(!editingId)return;
+  const el=e.currentTarget, v=!isDone(editingId);
+  setDone(editingId,v);
+  el.classList.toggle("on",v); el.setAttribute("aria-checked",String(v));
+  haptic(8);
+  if(state.screen==="day")renderTimeline();
+  toast(v?"Marked complete":"Marked incomplete");
 });
 document.getElementById("esPresets").addEventListener("click",e=>{
   const p=e.target.closest("[data-dur]"); if(p)document.getElementById("esDur").value=p.dataset.dur;
