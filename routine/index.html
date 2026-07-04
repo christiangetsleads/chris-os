@@ -303,6 +303,36 @@
   .ai-apply-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
   .warn-line{font-size:12px;color:var(--coral);margin-top:12px;line-height:1.6;}
 
+  /* composed-day preview */
+  .cmp-day:not(:empty){border:1px solid var(--line);border-radius:14px;padding:6px 14px 10px;margin-top:10px;background:var(--panel);}
+  .cmp-head{font-size:12px;color:var(--muted);padding:10px 0 8px;border-bottom:1px solid var(--line);letter-spacing:.02em;}
+  .cmp-head b{color:var(--text);font-weight:700;}
+  .cmp-note{float:right;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);}
+  .cmp-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid rgba(255,255,255,.045);}
+  .cmp-row:first-of-type{border-top:none;}
+  .cmp-dot{width:8px;height:8px;border-radius:50%;background:var(--c,#3A3F4D);box-shadow:0 0 7px color-mix(in srgb,var(--c,transparent) 55%,transparent);flex-shrink:0;}
+  .cmp-time{font-size:11px;color:var(--muted);width:118px;flex-shrink:0;}
+  .cmp-title{font-size:13px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
+  .cmp-lock{display:inline-flex;color:var(--dim);}
+  .cmp-lock svg{width:10px;height:10px;}
+  .cmp-dur{font-size:10.5px;color:var(--dim);flex-shrink:0;}
+
+  /* week donut */
+  .weekdonut{display:flex;gap:18px;align-items:center;margin-top:16px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+  .wd-wrap{position:relative;width:152px;height:152px;flex-shrink:0;}
+  .wd-wrap svg{width:152px;height:152px;display:block;}
+  .wd-slice{fill:none;stroke-width:17;transition:stroke-dasharray .9s var(--ease);}
+  .wd-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+  .wd-total{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums;line-height:1;}
+  .wd-cap{font-size:8.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-top:3px;}
+  .wd-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  .wd-li{display:flex;align-items:center;gap:8px;font-size:12px;min-width:0;}
+  .wd-sw{width:9px;height:9px;border-radius:3px;background:var(--sw);flex-shrink:0;}
+  .wd-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);font-weight:500;}
+  .wd-li.free .wd-name{color:var(--muted);font-weight:400;}
+  .wd-h{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;}
+  .wd-pct{font-family:var(--mono);font-size:10.5px;color:var(--dim);width:34px;text-align:right;flex-shrink:0;}
+
   .undo-bar{display:none;margin-top:14px;align-items:center;justify-content:space-between;gap:10px;
     border:1px solid rgba(230,184,77,.3);border-radius:13px;padding:11px 14px;background:rgba(230,184,77,.06);font-size:12.5px;color:var(--gold);}
   .undo-bar.on{display:flex;}
@@ -437,6 +467,7 @@
     </div>
     <div class="panel">
       <h3>Where the week's hours go</h3>
+      <div class="weekdonut" id="weekDonut"></div>
       <div class="pgauges" id="pillarGauges"></div>
       <p class="hintline">Tap a pillar to rename it, recolor it, or set its weekly-hour goal.</p>
     </div>
@@ -474,7 +505,7 @@
 <section class="view" id="view-ai">
   <div class="wrap ai-hero" style="padding-bottom:30px;">
     <h2>Tell the day what to do. <b>It reshapes itself.</b></h2>
-    <p>Describe an appointment, a goal, or how you want today to run. The AI rearranges your routine — anchors stay locked, nothing gets silently dropped.</p>
+    <p>Tweak a day or design one from scratch — "dentist at 2pm" moves things around, "make Sunday a rest and learning day" builds the whole schedule. Anchors stay locked, nothing gets silently dropped.</p>
     <div class="cmdbox">
       <textarea id="aiInput" placeholder="e.g. I have a dentist appointment at 2pm for an hour…" aria-label="Describe what you want to change about your day"></textarea>
       <div class="cmd-actions">
@@ -483,9 +514,10 @@
       </div>
     </div>
     <div class="ai-examples">
+      <button data-ex="Make Sunday more of a rest day but also learning and getting ready for the week">Design my Sunday</button>
+      <button data-ex="Plan Wednesday around getting a lot of content done — planning, recording, editing">Content-day Wednesday</button>
       <button data-ex="I have a dentist appointment at 2pm for an hour">Dentist at 2pm</button>
       <button data-ex="Push my workout to the evening, I slept badly">Move workout later</button>
-      <button data-ex="I need 3 extra hours of deep work today for a client deadline">More deep work</button>
       <button data-ex="Clear my afternoon — family emergency">Clear afternoon</button>
     </div>
     <div class="ai-status" id="aiStatus"><span class="spin"></span><span>Rearranging your day…</span></div>
@@ -494,6 +526,7 @@
     <div class="ai-result" id="aiResult">
       <div class="ai-summary" id="aiSummary"></div>
       <div id="aiChanges"></div>
+      <div class="cmp-day" id="aiCompose"></div>
       <div class="warn-line" id="aiWarn" style="display:none;"></div>
       <div class="ai-apply-row">
         <button class="bigbtn primary" id="aiApplyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Apply accepted</button>
@@ -690,6 +723,7 @@ const uid=()=>"b"+(nextId++)+"_"+Math.random().toString(36).slice(2,5);
 let editingId=null;         // block id open in edit sheet
 let editingPillar=null;     // pillar key open in pillar sheet ("" = new)
 let pendingPlan=null;       // last AI rearrange result awaiting apply
+let pendingCompose=null;    // last AI composed-day result awaiting accept
 let pendingFill=null;       // last AI fill result awaiting add
 let snapshot=null;          // pre-apply day snapshot for Undo
 
@@ -1373,6 +1407,7 @@ function renderWeek(){
   // weekly pillar hours vs goal → ring gauges
   const sums={};pillarKeys().forEach(k=>sums[k]=0);
   DAYS.forEach(d=>(state.days[d]||[]).forEach(b=>{sums[b.pillar]=(sums[b.pillar]||0)+b.dur;}));
+  renderWeekDonut(sums);
   const gauges=pillarKeys().map(k=>{
     const P=state.pillars[k];
     const hrs=(sums[k]||0)/60, tgt=P.targetH||0;
@@ -1390,6 +1425,38 @@ function renderWeek(){
     `<button class="pg-add" id="addPillarBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add pillar</button>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll("#pillarGauges .p").forEach(c=>{c.style.strokeDashoffset=c.dataset.target;});
+  }));
+}
+/* week donut: full ring = all 168h; pillar slices + a muted Unscheduled slice */
+const WD_R=60, WD_C=2*Math.PI*WD_R, WEEK_MIN=168*60;
+function renderWeekDonut(sums){
+  const total=Object.values(sums).reduce((a,b)=>a+b,0);
+  const slices=pillarKeys()
+    .map(k=>({label:state.pillars[k].label,color:state.pillars[k].color,min:sums[k]||0,free:false}))
+    .filter(s=>s.min>0);
+  slices.push({label:"Free time",color:"rgba(255,255,255,.10)",min:Math.max(0,WEEK_MIN-total),free:true});
+  let acc=0;
+  const GAP=slices.length>1?2:0;
+  const circles=slices.map(s=>{
+    const arc=s.min/WEEK_MIN*WD_C;
+    const len=Math.max(0,arc-GAP);
+    const el=`<circle class="wd-slice" cx="76" cy="76" r="${WD_R}" stroke="${s.color}"
+      stroke-dasharray="0 ${WD_C}" data-target="${len} ${WD_C-len}" stroke-dashoffset="${-acc}"/>`;
+    acc+=arc;
+    return el;
+  }).join("");
+  const legend=slices.map(s=>{
+    const hrs=Math.round(s.min/60*10)/10, pct=Math.round(s.min/WEEK_MIN*100);
+    return `<div class="wd-li ${s.free?"free":""}"><span class="wd-sw" style="--sw:${s.color}"></span><span class="wd-name">${esc(s.label)}</span><span class="wd-h">${hrs}h</span><span class="wd-pct">${pct}%</span></div>`;
+  }).join("");
+  document.getElementById("weekDonut").innerHTML=`
+    <div class="wd-wrap">
+      <svg viewBox="0 0 152 152"><g transform="rotate(-90 76 76)">${circles}</g></svg>
+      <div class="wd-mid"><div class="wd-total">${Math.round(total/60)}h</div><div class="wd-cap">of 168h planned</div></div>
+    </div>
+    <div class="wd-legend">${legend}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll("#weekDonut .wd-slice").forEach(c=>{c.style.strokeDasharray=c.dataset.target;});
   }));
 }
 document.getElementById("pillarGauges").addEventListener("click",e=>{
@@ -1512,28 +1579,59 @@ document.querySelector(".ai-examples").addEventListener("click",e=>{
   const b=e.target.closest("button[data-ex]"); if(b)document.getElementById("aiInput").value=b.dataset.ex;
 });
 
-document.getElementById("aiGoBtn").addEventListener("click",runRearrange);
-async function runRearrange(){
+document.getElementById("aiGoBtn").addEventListener("click",runAI);
+async function runAI(){
   const req=document.getElementById("aiInput").value.trim();
   if(!req){toast("Describe what you want to change");return;}
   const st=document.getElementById("aiStatus"), er=document.getElementById("aiError"), res=document.getElementById("aiResult");
   er.classList.remove("on"); res.classList.remove("on"); st.classList.add("on");
   document.getElementById("aiGoBtn").disabled=true;
   try{
-    const day=todayName();
-    const blocks=[...(state.days[day]||[])]; sortDay(blocks);
-    const plan=await window.CGLAI.rearrangeDay({
-      dateISO:todayKey(), dayName:day, nowHM:toHM(nowMin()),
-      blocks, pillars:state.pillars, request:req, journal:journalSummary(),
+    const viewDay=DAYS.includes(state.view)?state.view:todayName();
+    const plan=await window.CGLAI.planDay({
+      dateISO:todayKey(), viewDay, todayName:todayName(), nowHM:toHM(nowMin()),
+      daysCtx:state.days, pillars:state.pillars, request:req, journal:journalSummary(),
     });
-    pendingPlan={...plan, day, ops:plan.ops.map(o=>({...o,on:true}))};
-    renderPlanPreview();
+    if(plan.mode==="compose"){
+      pendingCompose=plan; pendingPlan=null;
+      renderComposePreview();
+    }else{
+      pendingPlan={...plan, ops:plan.ops.map(o=>({...o,on:true}))}; pendingCompose=null;
+      renderPlanPreview();
+    }
   }catch(err){
     er.textContent=String(err.message||err);
     er.classList.add("on");
   }
   st.classList.remove("on");
   document.getElementById("aiGoBtn").disabled=false;
+}
+
+const DAY_FULL={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"};
+function renderComposePreview(){
+  const res=document.getElementById("aiResult");
+  if(!pendingCompose){res.classList.remove("on");return;}
+  document.getElementById("aiChanges").innerHTML="";
+  document.getElementById("aiSummary").innerHTML=esc(pendingCompose.summary);
+  const rows=pendingCompose.blocks.map(b=>{
+    const P=getPillar(b.pillar), s=fmt12(b.start), e=fmt12(addMin(b.start,b.dur));
+    return `<div class="cmp-row" style="--c:${P.color}">
+      <span class="cmp-dot"></span>
+      <span class="cmp-time mono">${s.t}–${e.t} ${e.ap}</span>
+      <span class="cmp-title">${esc(b.title||"Untitled")}${b.fixed?`<span class="cmp-lock">${LOCK_SVG}</span>`:""}</span>
+      <span class="cmp-dur mono">${durLabel(b.dur)}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("aiCompose").innerHTML=`
+    <div class="cmp-head">Proposed <b>${DAY_FULL[pendingCompose.day]||pendingCompose.day}</b> · ${pendingCompose.blocks.length} blocks <span class="cmp-note">anchors kept in place</span></div>
+    ${rows}`;
+  const warn=document.getElementById("aiWarn");
+  if(pendingCompose.unplaceable&&pendingCompose.unplaceable.length){
+    warn.style.display="block";
+    warn.textContent="Couldn't fit: "+pendingCompose.unplaceable.map(u=>u.title+" — "+u.reason).join(" · ");
+  } else warn.style.display="none";
+  document.getElementById("aiApplyBtn").innerHTML=`${CHECK_SVG}Accept — build my ${DAY_FULL[pendingCompose.day]||pendingCompose.day}`;
+  res.classList.add("on");
 }
 
 const OP_ICON={
@@ -1554,6 +1652,7 @@ function opDelta(o){
 function renderPlanPreview(){
   const res=document.getElementById("aiResult");
   if(!pendingPlan){res.classList.remove("on");return;}
+  document.getElementById("aiCompose").innerHTML="";
   document.getElementById("aiSummary").innerHTML=esc(pendingPlan.summary);
   document.getElementById("aiChanges").innerHTML=pendingPlan.ops.map((o,i)=>`
     <div class="chg-card ${o.on?"acc":"off"}">
@@ -1584,9 +1683,23 @@ document.getElementById("aiChanges").addEventListener("click",e=>{
   else if(dec){pendingPlan.ops[+dec.dataset.dec].on=false;renderPlanPreview();}
 });
 document.getElementById("aiDiscardBtn").addEventListener("click",()=>{
-  pendingPlan=null; document.getElementById("aiResult").classList.remove("on");
+  pendingPlan=null; pendingCompose=null; document.getElementById("aiResult").classList.remove("on");
 });
 document.getElementById("aiApplyBtn").addEventListener("click",()=>{
+  if(pendingCompose){
+    const day=pendingCompose.day;
+    snapshot={day, blocks:JSON.parse(JSON.stringify(state.days[day]||[]))};
+    state.days[day]=pendingCompose.blocks.map(b=>({...b}));
+    state.view=day;
+    scheduleSave();
+    document.getElementById("undoText").textContent=`Designed ${DAY_FULL[day]||day} from your request.`;
+    document.getElementById("undoBar").classList.add("on");
+    pendingCompose=null; document.getElementById("aiResult").classList.remove("on");
+    document.getElementById("aiInput").value="";
+    renderTabs(); renderTimeline();
+    toast((DAY_FULL[day]||day)+" built — check the DAY tab");
+    return;
+  }
   if(!pendingPlan)return;
   const sel=pendingPlan.ops.filter(o=>o.on);
   if(!sel.length){toast("Every change is declined — nothing to apply");return;}

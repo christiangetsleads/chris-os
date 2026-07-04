@@ -286,8 +286,12 @@ async function rearrangeDay({ dateISO, dayName, nowHM, blocks, pillars, request,
     schema: rearrangeSchema(Object.keys(pillars || {})),
     maxTokens: 4096,
   });
+  return simulateRearrange(out, blocks);
+}
 
-  /* ---- LLM proposed; now code disposes. Simulate → repair → diff. ---- */
+/* ---- LLM proposed; now code disposes. Simulate → repair → diff.
+   Shared by rearrangeDay and planDay's rearrange mode. ---- */
+function simulateRearrange(out, blocks) {
   const reasons = {};
   const sim = JSON.parse(JSON.stringify(blocks));
   // new appointments
@@ -324,6 +328,126 @@ async function rearrangeDay({ dateISO, dayName, nowHM, blocks, pillars, request,
     throw new Error("The AI didn't find anything to change for that request. Try being more specific.");
   }
   return { ops, unplaceable, summary: out.summary || "Here's the reshaped day." };
+}
+
+/* =====================================================================
+   FEATURE A2 — planDay: one smart entry point.
+   The model classifies the request as "rearrange" (adjust an existing
+   day) or "compose" (design a whole day around an intent) and names the
+   target weekday. Compose returns full flexible blocks; anchors on the
+   target day are preserved by code, and everything still runs through
+   repairSchedule. LLM proposes, code disposes — same as ever.
+   ===================================================================== */
+const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const planSchema = (pillarKeys) => {
+  const pills = pillarKeys.length ? pillarKeys : ["rest"];
+  const base = rearrangeSchema(pillarKeys);
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: ["mode", "target_day", "new_appointments", "changes", "unplaceable", "day_blocks", "summary"],
+    properties: {
+      mode: { type: "string", enum: ["rearrange", "compose"], description: "rearrange = adjust the existing day; compose = design the day from the request" },
+      target_day: { type: "string", enum: [...WEEK_DAYS, ""], description: "weekday the request names; empty string if none named" },
+      new_appointments: base.properties.new_appointments,
+      changes: base.properties.changes,
+      unplaceable: base.properties.unplaceable,
+      day_blocks: {
+        type: "array",
+        description: "compose mode only: the full set of FLEXIBLE blocks for the day (never include the locked anchors); empty array in rearrange mode",
+        items: {
+          type: "object", additionalProperties: false,
+          required: ["title", "pillar", "start", "dur", "action", "type", "priority"],
+          properties: {
+            title: { type: "string" },
+            pillar: { type: "string", enum: pills },
+            start: { type: "string", description: "HH:MM 24h" },
+            dur: { type: "integer", description: "minutes" },
+            action: { type: "string", description: "verb-first: exactly what happens in this block" },
+            type: { type: "string", enum: ["deep", "shallow", "admin", "recovery", "social", "meal", "sleep", "personal"] },
+            priority: { type: "integer", description: "1 critical … 4 low" },
+          },
+        },
+      },
+      summary: { type: "string", description: "2-3 plain sentences describing the plan's shape and any tradeoff" },
+    },
+  };
+};
+
+const PLAN_SYSTEM = `You are the scheduling engine inside CHRIS·OS, a personal daily-routine app organized around life pillars. You receive the user's full week as JSON (blocks per weekday), today's date and time, the day they are currently viewing, their pillars (weekly-hour goals + preferred windows), recent journal entries (their own 1-10 efficiency ratings and notes per block), and a plain-English request. Answer only via the tool.
+
+FIRST classify the request into a mode:
+- "compose" — the user wants a day DESIGNED, THEMED, or RESTRUCTURED around an intent ("make Sunday a rest and learning day", "plan Wednesday for a content push", "build me a productive Monday"). Return the day's flexible blocks in day_blocks; leave new_appointments/changes empty.
+- "rearrange" — the user wants an EXISTING day adjusted ("dentist at 2pm", "move my workout later", "clear my afternoon"). Return new_appointments/changes exactly as a change plan; leave day_blocks empty.
+
+Set target_day to the weekday the request names ("Sunday" → "Sun", "Wednesday" → "Wed"). Empty string if no day is named — the app falls back to the day the user is viewing.
+
+COMPOSE rules:
+- Blocks with "fixed": true on the target day are ANCHORS. They stay exactly where they are — do NOT include them in day_blocks, and leave their time windows empty so nothing collides with them.
+- Design a realistic wake-to-sleep day (roughly 06:30–22:30) in the spirit of the request. Concrete titles, a verb-first action for every block, right-sized durations (deep focus 60–150m, meals 30–45m, breaks 10–20m, learning 45–90m). No overlaps.
+- Respect each pillar's preferred_window. Lean toward pillars that are under-fed against their weekly_goal_h. Keep the day human: include meals, at least one recovery break, and a wind-down before bed.
+- If the request blends intents ("rest + learning + prep for the week"), balance them across the day instead of filling it with one pillar.
+- Use recent_journal to place demanding blocks where the user historically performs well and to avoid patterns they rated poorly.
+
+REARRANGE rules:
+- Blocks with "fixed": true are ANCHORS. Never move, shorten, or drop them. New external appointments (dentist, meetings) are fixed:true.
+- Change ONLY what the request forces: fewest blocks moved, fewest minutes shifted. Prefer move over shorten, shorten over drop. Never shorten below min_minutes. Anything that can't fit goes in "unplaceable" with a reason.
+- Add a 15-minute buffer before and after new external appointments (leave gaps; do not create buffer blocks).
+- Prefer shifting blocks LATER the same day. Don't move blocks that already ended before "now" when the target day is today.
+- Resolve times like "2pm" against the provided date and current time. Each change carries a one-line human reason tied to pillars.
+
+summary: 2-3 plain sentences a human will read — what the day looks like now and any tradeoff.`;
+
+async function planDay({ dateISO, viewDay, todayName, nowHM, daysCtx, pillars, request, journal }) {
+  const compactBlocks = (list) => bySort(list || []).map((b) => ({
+    id: b.id, title: b.title || "Untitled", pillar: b.pillar,
+    start: b.start, end: toHM(toMin(b.start) + b.dur), dur: b.dur,
+    fixed: !!b.fixed, priority: b.priority || 3, min_minutes: b.minMinutes || 15, type: b.type || "shallow",
+  }));
+  const payload = {
+    date: dateISO, today: todayName, viewing_day: viewDay, now: nowHM,
+    pillars: Object.fromEntries(Object.entries(pillars || {}).map(([k, p]) => [k, { label: p.label, weight: p.weight, preferred_window: p.window, weekly_goal_h: p.targetH || 0 }])),
+    week: Object.fromEntries(WEEK_DAYS.map((d) => [d, compactBlocks((daysCtx || {})[d])])),
+    recent_journal: (journal || []).slice(0, 24),
+    request,
+  };
+  const out = await callClaude({
+    model: cfg.modelMain,
+    system: PLAN_SYSTEM,
+    user: JSON.stringify(payload),
+    toolName: "submit_day_plan",
+    schema: planSchema(Object.keys(pillars || {})),
+    maxTokens: 6000,
+  });
+
+  const day = WEEK_DAYS.includes(out.target_day) ? out.target_day : viewDay;
+  const blocks = (daysCtx || {})[day] || [];
+
+  if (out.mode === "compose") {
+    const flexIn = out.day_blocks || [];
+    if (!flexIn.length) throw new Error("The AI didn't produce any blocks for that day. Try describing the day you want in a bit more detail.");
+    // anchors survive verbatim; the model only designs the flexible blocks
+    const anchors = blocks.filter((b) => b.fixed).map((b) => JSON.parse(JSON.stringify(b)));
+    const makeId = () => "ai" + Math.random().toString(36).slice(2, 8);
+    const flex = flexIn.map((db) => ({
+      id: makeId(),
+      start: db.start, dur: Math.max(5, db.dur),
+      pillar: pillars && pillars[db.pillar] ? db.pillar : "rest",
+      title: db.title || "Block", action: db.action || "", trigger: "",
+      type: db.type || "personal", fixed: false,
+      priority: db.priority >= 1 && db.priority <= 4 ? db.priority : 3,
+      minMinutes: Math.min(Math.max(5, db.dur), 15), ai: true,
+    }));
+    const rep = repairSchedule([...anchors, ...flex]);
+    return {
+      mode: "compose", day, blocks: rep.blocks,
+      unplaceable: [...(out.unplaceable || []), ...rep.unplaceable],
+      summary: out.summary || ("Here's your new " + day + "."),
+    };
+  }
+
+  const res = simulateRearrange(out, blocks); // throws if nothing to change
+  return { mode: "rearrange", day, ...res };
 }
 
 /* =====================================================================
@@ -664,6 +788,6 @@ async function coachBlock({ block, pastNotes, today }) {
 /* ---------------- expose ---------------- */
 window.CGLAI = {
   getConfig, setConfig,
-  rearrangeDay, fillBlock, weeklyReview, coachBlock,
+  planDay, rearrangeDay, fillBlock, weeklyReview, coachBlock,
   applyOps, repairSchedule, hasOverlap, diffSchedules, runRules,
 };
