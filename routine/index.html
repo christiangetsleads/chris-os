@@ -225,6 +225,18 @@
 
   .tl-empty{text-align:center;padding:52px 20px;color:var(--muted);background:var(--panel);border:1px dashed var(--line2);border-radius:14px;margin-top:16px;line-height:1.8;}
 
+  /* work-log editor (edit sheet, Log tab) */
+  .lg-day{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:14px 0 6px;font-family:var(--mono);}
+  #logList .lg-day:first-child{margin-top:2px;}
+  .lg-item{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .lg-item .lg-time{flex-shrink:0;width:92px;font-family:var(--mono);font-size:11px;background:rgba(7,8,13,.5);border:1px solid var(--line2);border-radius:8px;color:var(--muted);padding:7px 8px;}
+  .lg-item .lg-text{flex:1;min-width:0;background:rgba(7,8,13,.5);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;}
+  .lg-item .lg-text:focus,.lg-item .lg-time:focus{outline:none;border-color:var(--accent);}
+  .lg-item .lg-del{flex-shrink:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:8px;color:var(--dim);background:rgba(7,8,13,.5);}
+  .lg-item .lg-del svg{width:13px;height:13px;}
+  .lg-item .lg-del:hover{color:var(--coral);border-color:var(--coral);}
+  .lg-empty{font-size:12.5px;color:var(--muted);line-height:1.6;padding:8px 0;}
+
   /* evening debrief (NOW view, day over) */
   .debrief{width:100%;max-width:520px;margin:14px auto 0;text-align:left;}
   .debrief .db-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;}
@@ -632,6 +644,7 @@
   <div class="sheet-tabs" id="esTabs">
     <button data-tab="details" class="on">Details</button>
     <button data-tab="notes">Notes</button>
+    <button data-tab="log">Log</button>
   </div>
 
   <div class="stab on" id="tab-details">
@@ -677,14 +690,25 @@
       <div class="rate-row" id="rateRow"></div></div>
     <div class="set-row"><label for="jrnText">Today's note</label>
       <textarea class="in" id="jrnText" placeholder="What I did / what I could've done better…"></textarea></div>
-    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="margin-top:12px;">
       <button class="chip-btn gold" id="coachBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>Coach me on this block</button>
-      <button class="chip-btn" id="sopBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h6M9 3h6v4H9zM5 7h14v14H5zM9 12h6M9 16h4"/></svg>Draft SOP from work logs</button>
     </div>
     <div class="ai-status" id="coachStatus"><span class="spin"></span><span>Reading your notes…</span></div>
     <div class="ai-error" id="coachError"></div>
     <div id="coachBox"></div>
     <div class="jhist" id="jrnHist"></div>
+  </div>
+
+  <div class="stab" id="tab-log">
+    <p class="hintline" style="margin-top:4px;">Timestamped proof of what you got done. Logged live from the NOW screen during a block — review, fix, or backfill here. These become your SOPs and feed the AI coach.</p>
+    <div id="logList"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="chip-btn" id="logAddBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add entry</button>
+      <button class="chip-btn gold" id="sopBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h6M9 3h6v4H9zM5 7h14v14H5zM9 12h6M9 16h4"/></svg>Draft SOP from work logs</button>
+    </div>
+    <div class="ai-status" id="sopStatus"><span class="spin"></span><span>Distilling your work logs…</span></div>
+    <div class="ai-error" id="sopError"></div>
+    <div id="sopBox"></div>
   </div>
 
   <div class="sheet-foot">
@@ -1455,6 +1479,7 @@ function setSheetTab(tab){
   document.querySelectorAll("#esTabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   document.getElementById("tab-details").classList.toggle("on",tab==="details");
   document.getElementById("tab-notes").classList.toggle("on",tab==="notes");
+  document.getElementById("tab-log").classList.toggle("on",tab==="log");
 }
 document.getElementById("esTabs").addEventListener("click",e=>{
   const b=e.target.closest("button[data-tab]"); if(b)setSheetTab(b.dataset.tab);
@@ -1486,12 +1511,16 @@ function openEdit(id,tab){
   document.getElementById("fillError").classList.remove("on");
   document.getElementById("coachBox").innerHTML="";
   document.getElementById("coachError").classList.remove("on");
+  document.getElementById("sopBox").innerHTML="";
+  document.getElementById("sopError").classList.remove("on");
   renderNotesTab(b);
+  renderLogTab(b);
   setSheetTab(tab||"details");
   openSheet="edit";
   veil.classList.add("on"); sheet.classList.add("on");
 }
 function closeEdit(save=true){
+  if(editingId) compactWorklogBlanks(editingId); // drop empty log rows from accidental "+ Add"
   if(save&&editingId){
     const b=curList().find(x=>x.id===editingId);
     if(b){
@@ -1683,9 +1712,8 @@ document.getElementById("jrnText").addEventListener("input",e=>{
 document.getElementById("sopBtn").addEventListener("click",async ()=>{
   if(!editingId)return;
   const b=curList().find(x=>x.id===editingId); if(!b)return;
-  const st=document.getElementById("coachStatus"), er=document.getElementById("coachError"), box=document.getElementById("coachBox");
+  const st=document.getElementById("sopStatus"), er=document.getElementById("sopError"), box=document.getElementById("sopBox");
   er.classList.remove("on"); st.classList.add("on"); box.innerHTML="";
-  st.querySelector("span:last-child").textContent="Distilling your work logs…";
   try{
     const hist=journalHistoryFor(b.id,14).filter(h=>h.log&&h.log.length)
       .map(h=>({date:h.date,log:h.log.map(l=>toHM(l.m)+" "+l.text)}));
@@ -1704,6 +1732,81 @@ document.getElementById("sopBtn").addEventListener("click",async ()=>{
     });
   }catch(err){er.textContent=String(err.message||err);er.classList.add("on");}
   st.classList.remove("on");
+});
+
+/* ---- Log tab: review / edit / backfill timestamped work-log entries ---- */
+function cleanupJournalEntry(date,id){
+  const e=state.journal[date]&&state.journal[date][id];
+  if(e&&!e.rating&&!(e.text||"").trim()&&!(e.log&&e.log.length)){
+    delete state.journal[date][id];
+    if(!Object.keys(state.journal[date]).length) delete state.journal[date];
+  }
+}
+function compactWorklogBlanks(id){
+  Object.keys(state.journal||{}).forEach(dk=>{
+    const e=state.journal[dk]&&state.journal[dk][id];
+    if(e&&e.log){ e.log=e.log.filter(l=>(l.text||"").trim()); if(!e.log.length)delete e.log; cleanupJournalEntry(dk,id); }
+  });
+}
+function logEntries(id){
+  // every dated log entry for this block → newest day first, chronological within a day
+  const out=[];
+  Object.keys(state.journal||{}).sort().reverse().forEach(dk=>{
+    const e=state.journal[dk]&&state.journal[dk][id];
+    if(e&&e.log&&e.log.length){
+      e.log.map((l,i)=>({m:l.m,text:l.text,_i:i})).sort((a,b)=>a.m-b.m)
+        .forEach(l=>out.push({date:dk,i:l._i,m:l.m,text:l.text}));
+    }
+  });
+  return out;
+}
+function lgDateLabel(dk){const d=new Date(dk+"T12:00");return JS_DAY[d.getDay()]+" "+(d.getMonth()+1)+"/"+d.getDate();}
+function renderLogTab(b){
+  const rows=logEntries(b.id), list=document.getElementById("logList");
+  if(!rows.length){
+    list.innerHTML=`<div class="lg-empty">No work logged for this block yet. Log it live from the NOW screen while the block is running, or add an entry below.</div>`;
+    return;
+  }
+  let html="", lastDate=null;
+  rows.forEach(r=>{
+    if(r.date!==lastDate){ lastDate=r.date;
+      html+=`<div class="lg-day">${r.date===todayKey()?"Today":lgDateLabel(r.date)}</div>`; }
+    html+=`<div class="lg-item" data-date="${r.date}" data-i="${r.i}">
+      <input type="time" class="lg-time mono" value="${toHM(r.m)}" aria-label="Entry time">
+      <input class="lg-text" value="${escA(r.text)}" placeholder="What got done…" aria-label="Entry text">
+      <button class="lg-del" aria-label="Delete entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>`;
+  });
+  list.innerHTML=html;
+}
+const logListEl=document.getElementById("logList");
+logListEl.addEventListener("change",e=>{
+  if(!editingId)return;
+  const row=e.target.closest(".lg-item"); if(!row)return;
+  const rec=state.journal[row.dataset.date]&&state.journal[row.dataset.date][editingId];
+  const l=rec&&rec.log&&rec.log[+row.dataset.i]; if(!l)return;
+  if(e.target.classList.contains("lg-time")){ if(e.target.value){l.m=toMin(e.target.value);} }
+  else if(e.target.classList.contains("lg-text")){ l.text=e.target.value; }
+  rec.ts=Date.now(); scheduleSave();
+});
+logListEl.addEventListener("click",e=>{
+  if(!editingId)return;
+  const del=e.target.closest(".lg-del"); if(!del)return;
+  const row=del.closest(".lg-item");
+  const rec=state.journal[row.dataset.date]&&state.journal[row.dataset.date][editingId];
+  if(rec&&rec.log){ rec.log.splice(+row.dataset.i,1); cleanupJournalEntry(row.dataset.date,editingId);
+    scheduleSave(); haptic(6);
+    const b=curList().find(x=>x.id===editingId); if(b)renderLogTab(b); toast("Entry removed"); }
+});
+document.getElementById("logAddBtn").addEventListener("click",()=>{
+  if(!editingId)return;
+  const k=todayKey();
+  state.journal[k]=state.journal[k]||{};
+  const e=state.journal[k][editingId]=state.journal[k][editingId]||{rating:null,text:""};
+  (e.log=e.log||[]).push({m:nowMin(),text:""}); e.ts=Date.now(); scheduleSave();
+  const b=curList().find(x=>x.id===editingId); if(b)renderLogTab(b);
+  const inputs=document.querySelectorAll('#logList .lg-item[data-date="'+k+'"] .lg-text');
+  const last=inputs[inputs.length-1]; if(last){last.focus();}
 });
 document.getElementById("coachBtn").addEventListener("click",async ()=>{
   if(!editingId)return;
